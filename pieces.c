@@ -8,7 +8,7 @@ typedef struct {
     BitBoard Rooks;
     BitBoard Pawns;
 
-    unsigned int Time_left;
+    unsigned int TimeLeft;
     //May or may not be removed later
 } Side;
 
@@ -33,3 +33,4 @@ BitBoard GetAllPiecesOnTheBoard (Position CurrentPosition) {
     return (GetAllPlayerPieces(White) | GetAllPlayerPieces(Black));
 
 }
+
