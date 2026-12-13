@@ -16,5 +16,7 @@ typedef struct {
 
 } Board;
 
-
+BitBoard KingAttacks(Board Position) {
+    
+}
 
