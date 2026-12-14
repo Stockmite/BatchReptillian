@@ -1,4 +1,4 @@
-typedef unsigned long long BitBoard;
+#include "bitboard.h"
 
 typedef struct {
     BitBoard Kings;
@@ -16,7 +16,11 @@ typedef struct {
 
 } Board;
 
-BitBoard KingAttacks(Board Position) {
+BitBoard KingAttacks(Board Position, Square KingSquare) {
     
+    BitBoard ValidAttacks = 0ull;
+
+    ValidAttacks |= IsValidDestination(KingSquare+NE, KingSquare);
+
 }
 

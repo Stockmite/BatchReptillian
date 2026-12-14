@@ -1,3 +1,8 @@
+#include <math.h>
+
+typedef unsigned long long BitBoard;
+typedef unsigned short int Square;
+
 #define FileLength 8
 #define RankLength 8
 #define PossibleDiagonals 64
@@ -5,7 +10,7 @@
 
 #define TotalNumberOfSquares 64
 
-unsigned long long RankLookup[RankLength] = {
+BitBoard RankLookup[RankLength] = {
     255ull,
     65280ull,
     16711680ull,
@@ -16,7 +21,7 @@ unsigned long long RankLookup[RankLength] = {
     18374686479671623680ull
 };
 
-unsigned long long FileLookup[FileLength] = {
+BitBoard FileLookup[FileLength] = {
     72340172838076673ull,
     144680345676153346ull,
     289360691352306692ull,
@@ -27,7 +32,7 @@ unsigned long long FileLookup[FileLength] = {
     9259542123273814144ull
 };
 
-unsigned long long DiagonalLookup[PossibleDiagonals] = {
+BitBoard DiagonalLookup[PossibleDiagonals] = {
  9241421688590303744ull,
 36099303471055872ull,
 141012904183808ull,
@@ -92,7 +97,7 @@ unsigned long long DiagonalLookup[PossibleDiagonals] = {
 18049651735527937ull
 };
 
-unsigned long long AntiDLookup[PossibleAntiDs] = {
+BitBoard AntiDLookup[PossibleAntiDs] = {
  0ull,
 256ull,
 66048ull,
@@ -159,3 +164,22 @@ unsigned long long AntiDLookup[PossibleAntiDs] = {
 0ull
 };
 
+#define N 8
+#define S -8
+#define E 1
+#define W -1
+
+#define NE 9
+#define NW 7
+#define SE -7
+#define SW -9
+
+short GetSquareFile(Square s) {return s % 8;}
+
+BitBoard SquareBB(Square s) {return 1ull << s;}
+
+BitBoard IsValidDestination(Square Dest, Square Origin) {
+
+    return (abs(GetSquareFile(Dest)) - abs(GetSquareFile(Origin)) <= 2) ? SquareBB(Dest) : 0ull;
+
+}
