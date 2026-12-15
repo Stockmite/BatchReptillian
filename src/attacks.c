@@ -15,12 +15,12 @@ typedef struct {
     BitBoard White;
     BitBoard Black;
 
-    BitBoard UnmovedPieces;
-    BitBoard PreviousPiecePlacement;
+    unsigned char CastlingRights;
+    BitBoard PreviousPawnPlacement;
 
 } Board;
 
-BitBoard KingAttacks(Board Position, Square KingSquare) {
+BitBoard KingAttacks(Square KingSquare) {
 
     //**Might** be faster to just compute all the moves in advance, but oh well
     
@@ -39,7 +39,7 @@ BitBoard KingAttacks(Board Position, Square KingSquare) {
 
 }
 
-BitBoard KnightAttacks(Board Position, Square KnightSquare) {
+BitBoard KnightAttacks(Square KnightSquare) {
 
     BitBoard ValidAttacks = 0ull;
 
@@ -56,7 +56,7 @@ BitBoard KnightAttacks(Board Position, Square KnightSquare) {
 
 }
 
-BitBoard SlidingPieceXRay(Board Position, Square PieceSquare, Piece PieceType) {
+BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
     BitBoard XRay = 0ull;
 
@@ -77,5 +77,13 @@ BitBoard SlidingPieceXRay(Board Position, Square PieceSquare, Piece PieceType) {
     }
 
     return XRay ^ SquareBB(PieceSquare);
+
+}
+
+BitBoard PawnAttacks(Side PawnSide, Square PawnSquare) {
+
+    unsigned short RelativeUp = (PawnSide == White) ? N : S;
+
+    return SquareBB(PawnSquare+RelativeUp+E) | SquareBB(PawnSquare+RelativeUp+W);
 
 }
