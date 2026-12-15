@@ -35,3 +35,19 @@ BitBoard KingAttacks(Board Position, Square KingSquare) {
 
 }
 
+BitBoard KnightAttacks(Board Position, Square KnightSquare) {
+
+    BitBoard ValidAttacks = 0ull;
+
+    ValidAttacks |= IsValidDestination(KnightSquare+NE+N, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+NW+N, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+SE+S, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+SW+S, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+NE+E, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+SE+E, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+NW+W, KnightSquare);
+    ValidAttacks |= IsValidDestination(KnightSquare+SW+W, KnightSquare);
+
+    return ValidAttacks;
+
+}
