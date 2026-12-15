@@ -32,6 +32,4 @@ extern BitBoard SquareBB(Square s);
 
 extern BitBoard IsValidDestination(Square Dest, Square Origin);
 
-extern GetPieceSide(Square PieceSquare);
-
-extern GetSquareFile(Square s);
+extern short GetSquareFile(Square s);

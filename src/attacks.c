@@ -80,10 +80,16 @@ BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
 }
 
-BitBoard PawnAttacks(Side PawnSide, Square PawnSquare) {
+BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
     unsigned short RelativeUp = (PawnSide == White) ? N : S;
 
     return SquareBB(PawnSquare+RelativeUp+E) | SquareBB(PawnSquare+RelativeUp+W);
+
+}
+
+BitBoard RookAttacks() {
+
+    return 0ull;
 
 }
