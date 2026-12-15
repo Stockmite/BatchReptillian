@@ -1,5 +1,9 @@
 #include "bitboard.h"
 
+typedef enum {Black,White} Side;
+
+typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
+
 typedef struct {
     BitBoard Kings;
     BitBoard Queens;
@@ -49,5 +53,29 @@ BitBoard KnightAttacks(Board Position, Square KnightSquare) {
     ValidAttacks |= IsValidDestination(KnightSquare+SW+W, KnightSquare);
 
     return ValidAttacks;
+
+}
+
+BitBoard SlidingPieceXRay(Board Position, Square PieceSquare, Piece PieceType) {
+
+    BitBoard XRay = 0ull;
+
+    short File = GetSquareFile(PieceSquare);
+    short Rank = (PieceSquare-File)/8;
+
+    switch (PieceType) {
+        case Rook:
+            XRay |= (FileLookup[File] | RankLookup[Rank]);
+            break;
+        case Bishop:
+            XRay |= (DiagonalLookup[PieceSquare] | AntiDLookup[PieceSquare]);
+            break;
+        case Queen:
+            XRay |= (FileLookup[File] | RankLookup[Rank]);
+            XRay |= (DiagonalLookup[PieceSquare] | AntiDLookup[PieceSquare]);
+            break;
+    }
+
+    return XRay ^ SquareBB(PieceSquare);
 
 }
