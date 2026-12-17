@@ -30,8 +30,11 @@ typedef struct {
 #define EmptyBoard 0ull
 #define NoSquares 0ull
 
-BitBoard aFile_hFile_squares = 0x8181818181818181ull;
-BitBoard Rank1_Rank8_squares = 0xFF000000000000FFull;
+BitBoard Rank8 = 0xFF00000000000000ull;
+BitBoard Rank1 = 0xFFull;
+
+BitBoard hFile = 0x8080808080808080ull;
+BitBoard aFile = 0x101010101010101ull;
 
 BitBoard RankLookup[RankLength] = {
     255ull,
@@ -266,6 +269,8 @@ BitBoard AimAttack(Square location, BitBoard AllPieces, int Direction) {
         CurSquare += Direction;
         ValidDest = IsValidDestination(CurSquare, location);
 
+        if (AllPieces & SquareBB(CurSquare)) {break;}
+
     }
 
     return SpecificAim;
@@ -273,7 +278,7 @@ BitBoard AimAttack(Square location, BitBoard AllPieces, int Direction) {
 
 BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType) {
 
-    BitBoard AimMask = 0ull;
+    BitBoard AimMask = NoSquares;
 
     //Shhh, you have NOT seen this anywhere else, shush
     int BishopDirections[4] = {NE, NW, SW, SE};
@@ -292,7 +297,20 @@ BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType) {
 
 BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) {
 
-    
+    BitBoard RelevantBits = NoSquares;
 
+    switch (PieceType) {
+        case Bishop:
+            RelevantBits = CalculateAim(location, EmptyBoard, PieceType) & ~(aFile&hFile&Rank1&Rank8);
+            break;
+        case Rook:
+            RelevantBits |= (AimAttack(location, EmptyBoard, N) & ~Rank8);
+            RelevantBits |= (AimAttack(location, EmptyBoard, S) & ~Rank1);
+            RelevantBits |= (AimAttack(location, EmptyBoard, W) & ~aFile);
+            RelevantBits |= (AimAttack(location, EmptyBoard, E) & ~hFile);
+            break;
+    }
+
+    return RelevantBits & AllPieces;
 
 }
