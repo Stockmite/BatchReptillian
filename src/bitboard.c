@@ -3,6 +3,8 @@
 typedef unsigned long long BitBoard;
 typedef unsigned short int Square;
 
+typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
+
 #define FileLength 8
 #define RankLength 8
 #define PossibleDiagonals 64
@@ -181,5 +183,35 @@ BitBoard SquareBB(Square s) {return 1ull << s;}
 BitBoard IsValidDestination(Square Dest, Square Origin) {
 
     return (abs(GetSquareFile(Dest)) - abs(GetSquareFile(Origin)) <= 2) ? SquareBB(Dest) : 0ull;
+
+}
+
+BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
+
+    BitBoard XRay = 0ull;
+
+    short File = GetSquareFile(PieceSquare);
+    short Rank = (PieceSquare-File)/8;
+
+    switch (PieceType) {
+        case Rook:
+            XRay |= (FileLookup[File] | RankLookup[Rank]);
+            break;
+        case Bishop:
+            XRay |= (DiagonalLookup[PieceSquare] | AntiDLookup[PieceSquare]);
+            break;
+        case Queen:
+            XRay |= (FileLookup[File] | RankLookup[Rank]);
+            XRay |= (DiagonalLookup[PieceSquare] | AntiDLookup[PieceSquare]);
+            break;
+    }
+
+    return XRay ^ SquareBB(PieceSquare);
+
+}
+
+BitBoard SlidingPieceAim(BitBoard PSquare, BitBoard AllPieces, int direction) {
+
+    
 
 }
