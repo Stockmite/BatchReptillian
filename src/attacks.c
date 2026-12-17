@@ -11,7 +11,8 @@ typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
     typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
 #endif
 
-typedef struct {
+#ifndef Board
+    typedef struct {
     BitBoard Kings;
     BitBoard Queens;
     BitBoard Knights;
@@ -26,6 +27,8 @@ typedef struct {
     BitBoard PreviousPawnPlacement;
 
 } Board;
+
+#endif
 
 BitBoard KingAttacks(Square KingSquare) {
 

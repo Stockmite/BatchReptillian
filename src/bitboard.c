@@ -4,6 +4,21 @@ typedef unsigned long long BitBoard;
 typedef unsigned short int Square;
 
 typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
+typedef struct {
+    BitBoard Kings;
+    BitBoard Queens;
+    BitBoard Knights;
+    BitBoard Bishops;
+    BitBoard Rooks;
+    BitBoard Pawns;
+
+    BitBoard White;
+    BitBoard Black;
+
+    unsigned char CastlingRights;
+    BitBoard PreviousPawnPlacement;
+
+} Board;
 
 #define FileLength 8
 #define RankLength 8
@@ -178,9 +193,30 @@ BitBoard AntiDLookup[PossibleAntiDs] = {
 
 short GetSquareFile(Square s) {return s % 8;}
 
+BitBoard GetLSB(BitBoard BB) {
+
+    return BB & -BB;
+
+}
+
+int GetPopCount(BitBoard BB) {
+
+    int PopCount = 0;
+
+    while (BB) {
+        BB ^= GetLSB(BB);
+        PopCount++;
+    }
+
+    return PopCount;
+
+}
+
 BitBoard SquareBB(Square s) {return 1ull << s;}
 
 BitBoard IsValidDestination(Square Dest, Square Origin) {
+
+    if ((Dest > 63) || (Dest < 0)) {return 0ull;}
 
     return (abs(GetSquareFile(Dest)) - abs(GetSquareFile(Origin)) <= 2) ? SquareBB(Dest) : 0ull;
 
@@ -210,8 +246,30 @@ BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
 }
 
-BitBoard SlidingPieceAim(BitBoard PSquare, BitBoard AllPieces, int direction) {
+BitBoard CalculateAim(Square location, Board AllPieces, Piece PieceType) {
 
-    
+    BitBoard AimMask = 0ull;
+
+    //Shhh, you have NOT seen this anywhere else, shush
+    int BishopDirections[4] = {NE, NW, SW, SE};
+    int RookDirections[4] = {N, W, S, E};
+
+    for (int DirIndex = 0; DirIndex < 4; DirIndex++) {
+
+        int Direction = (PieceType == Rook) ? RookDirections[DirIndex] : BishopDirections[DirIndex];
+
+        Square CurSquare = location+Direction;
+        BitBoard ValidDest = IsValidDestination(CurSquare, location);
+
+        while (ValidDest) {
+
+            AimMask |= ValidDest;
+
+            CurSquare += Direction;
+            ValidDest = IsValidDestination(CurSquare, location);
+
+        }
+
+    }
 
 }
