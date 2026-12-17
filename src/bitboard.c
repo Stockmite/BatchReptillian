@@ -27,6 +27,12 @@ typedef struct {
 
 #define TotalNumberOfSquares 64
 
+#define EmptyBoard 0ull
+#define NoSquares 0ull
+
+BitBoard aFile_hFile_squares = 0x8181818181818181ull;
+BitBoard Rank1_Rank8_squares = 0xFF000000000000FFull;
+
 BitBoard RankLookup[RankLength] = {
     255ull,
     65280ull,
@@ -216,7 +222,7 @@ BitBoard SquareBB(Square s) {return 1ull << s;}
 
 BitBoard IsValidDestination(Square Dest, Square Origin) {
 
-    if ((Dest > 63) || (Dest < 0)) {return 0ull;}
+    if ((Dest > 63) || (Dest < 0)) {return NoSquares;}
 
     return (abs(GetSquareFile(Dest)) - abs(GetSquareFile(Origin)) <= 2) ? SquareBB(Dest) : 0ull;
 
@@ -224,7 +230,7 @@ BitBoard IsValidDestination(Square Dest, Square Origin) {
 
 BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
-    BitBoard XRay = 0ull;
+    BitBoard XRay = NoSquares;
 
     short File = GetSquareFile(PieceSquare);
     short Rank = (PieceSquare-File)/8;
@@ -246,7 +252,26 @@ BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
 }
 
-BitBoard CalculateAim(Square location, Board AllPieces, Piece PieceType) {
+BitBoard AimAttack(Square location, BitBoard AllPieces, int Direction) {
+
+    BitBoard SpecificAim = NoSquares;
+
+    Square CurSquare = location+Direction;
+    BitBoard ValidDest = IsValidDestination(CurSquare, location);
+
+    while (ValidDest) {
+
+        SpecificAim |= ValidDest;
+
+        CurSquare += Direction;
+        ValidDest = IsValidDestination(CurSquare, location);
+
+    }
+
+    return SpecificAim;
+}
+
+BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType) {
 
     BitBoard AimMask = 0ull;
 
@@ -258,18 +283,16 @@ BitBoard CalculateAim(Square location, Board AllPieces, Piece PieceType) {
 
         int Direction = (PieceType == Rook) ? RookDirections[DirIndex] : BishopDirections[DirIndex];
 
-        Square CurSquare = location+Direction;
-        BitBoard ValidDest = IsValidDestination(CurSquare, location);
-
-        while (ValidDest) {
-
-            AimMask |= ValidDest;
-
-            CurSquare += Direction;
-            ValidDest = IsValidDestination(CurSquare, location);
-
-        }
-
+        AimMask |= AimAttack(location, AllPieces, Direction);
     }
+
+    return AimMask;
+
+}
+
+BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) {
+
+    
+
 
 }
