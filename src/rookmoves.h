@@ -102465,7 +102465,7 @@ int RookMoves63[] = {48,
 };
 int * TotalRookMoves[] = {RookMoves0,RookMoves1,RookMoves2,RookMoves3,RookMoves4,RookMoves5,RookMoves6,RookMoves7,RookMoves8,RookMoves9,RookMoves10,RookMoves11,RookMoves12,RookMoves13,RookMoves14,RookMoves15,RookMoves16,RookMoves17,RookMoves18,RookMoves19,RookMoves20,RookMoves21,RookMoves22,RookMoves23,RookMoves24,RookMoves25,RookMoves26,RookMoves27,RookMoves28,RookMoves29,RookMoves30,RookMoves31,RookMoves32,RookMoves33,RookMoves34,RookMoves35,RookMoves36,RookMoves37,RookMoves38,RookMoves39,RookMoves40,RookMoves41,RookMoves42,RookMoves43,RookMoves44,RookMoves45,RookMoves46,RookMoves47,RookMoves48,RookMoves49,RookMoves50,RookMoves51,RookMoves52,RookMoves53,RookMoves54,RookMoves55,RookMoves56,RookMoves57,RookMoves58,RookMoves59,RookMoves60,RookMoves61,RookMoves62,RookMoves63,};
 
-int RookMaskPopCount[] = {49,
+int RookMaskCardinality[] = {49,
 42,
 70,
 84,
