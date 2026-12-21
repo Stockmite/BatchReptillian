@@ -28,8 +28,13 @@ extern BitBoard FileLookup[RankLength];
 extern BitBoard DiagonalLookup[SquareTotal];
 extern BitBoard AntiDLookup[SquareTotal];
 
+extern int RookShifts[SquareTotal];
+extern int BishopShifts[SquareTotal];
+
 extern BitBoard SquareBB(Square s);
 
 extern BitBoard IsValidDestination(Square Dest, Square Origin);
 
 extern short GetSquareFile(Square s);
+
+extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);

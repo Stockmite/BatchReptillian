@@ -24,10 +24,16 @@ typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
     BitBoard Black;
 
     unsigned char CastlingRights;
+    
+    int UnmovedPawns;
     BitBoard PreviousPawnPlacement;
 
 } Board;
 
+#endif
+
+#ifndef LLU
+    typedef unsigned long long LLU;
 #endif
 
 BitBoard KingAttacks(Square KingSquare) {
@@ -74,8 +80,10 @@ BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
 }
 
-BitBoard RookAttacks() {
+BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, LLU MagicsBuff[SquareTotal], LLU * KeyToMaskMap[SquareTotal]) {
 
-    return 0ull;
+    int key = (GetOccupancyMask(RookSquare, AllPieces, Rook) * MagicsBuff[RookSquare]) >> (64-RookShifts[RookSquare]);
+
+    return KeyToMaskMap[RookSquare][key];
 
 }

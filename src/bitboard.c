@@ -862,6 +862,8 @@ void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal
             KeyToMaskMap[s][key] = AttackMask;
 
 
+        }
+
     }
 
 }
