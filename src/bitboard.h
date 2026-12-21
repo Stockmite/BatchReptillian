@@ -13,7 +13,7 @@ typedef unsigned short int Square;
 #define SE -7
 #define SW -9
 
-#define TotalNumberOfSquares 64
+#define SquareTotal 64
 
 #define FileLength 8
 #define RankLength 8
@@ -25,8 +25,8 @@ typedef unsigned short int Square;
 extern BitBoard RankLookup[RankLength];
 extern BitBoard FileLookup[RankLength];
 
-extern BitBoard DiagonalLookup[TotalNumberOfSquares];
-extern BitBoard AntiDLookup[TotalNumberOfSquares];
+extern BitBoard DiagonalLookup[SquareTotal];
+extern BitBoard AntiDLookup[SquareTotal];
 
 extern BitBoard SquareBB(Square s);
 

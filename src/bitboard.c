@@ -32,7 +32,7 @@ typedef struct {
 #define PossibleDiagonals 64
 #define PossibleAntiDs 64
 
-#define TotalNumberOfSquares 64
+#define SquareTotal 64
 
 #define EmptyBoard 0ull
 #define NoSquares 0ull
@@ -211,7 +211,7 @@ BitBoard AntiDLookup[PossibleAntiDs] = {
 
 short GetSquareFile(Square s) {return s % 8;}
 
-int RookBlockerCardinality[TotalNumberOfSquares] = {4096,
+int RookBlockerCardinality[SquareTotal] = {4096,
 2048,
 2048,
 2048,
@@ -275,7 +275,7 @@ int RookBlockerCardinality[TotalNumberOfSquares] = {4096,
 2048,
 2048,
 4096};
-int RookAttackCardinality[TotalNumberOfSquares] = {49,
+int RookAttackCardinality[SquareTotal] = {49,
 42,
 70,
 84,
@@ -339,7 +339,7 @@ int RookAttackCardinality[TotalNumberOfSquares] = {49,
 70,
 42,
 49};
-int RookShifts[TotalNumberOfSquares] = {12,
+int RookShifts[SquareTotal] = {12,
 11,
 11,
 11,
@@ -406,7 +406,7 @@ int RookShifts[TotalNumberOfSquares] = {12,
 
 //(The "Shifts" are actually the pop count of base masks)
 
-int BishopBlockerCardinality[TotalNumberOfSquares] = {128,
+int BishopBlockerCardinality[SquareTotal] = {128,
 128,
 128,
 128,
@@ -470,7 +470,7 @@ int BishopBlockerCardinality[TotalNumberOfSquares] = {128,
 128,
 128,
 128};
-int BishopAttackCardinality[TotalNumberOfSquares] = {7,
+int BishopAttackCardinality[SquareTotal] = {7,
 6,
 10,
 12,
@@ -534,7 +534,7 @@ int BishopAttackCardinality[TotalNumberOfSquares] = {7,
 10,
 6,
 7};
-int BishopShifts[TotalNumberOfSquares] = {6,
+int BishopShifts[SquareTotal] = {6,
 7,
 7,
 7,
@@ -787,7 +787,14 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
 
         if (KeyToMaskMap[AllegedKey] == NoSquares) 
         {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
-        else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {break;}
+
+        else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {
+            free(KeyToMaskMap);
+            KeyToMaskMap = NULL;
+
+            return false;
+
+        }
 
     }
 
@@ -798,9 +805,9 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
 
 }
 
-void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
+void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
-    for (Square s = 0; s < TotalNumberOfSquares; s++) {
+    for (Square s = 0; s < SquareTotal; s++) {
 
         PieceInfo info; info.PieceType = PieceType; info.s = s;
         int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
@@ -827,6 +834,33 @@ void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
         
         free(AttackPerBlock);
         AttackPerBlock = NULL;
+
+    }
+
+}
+
+void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType) {
+
+    //Clearly more inefficient than building this functionality directly into the GenerateMagics
+    //Func. Oh well, it's more pleasing for the eyes so I like it
+
+    for (Square s = 0; s < SquareTotal; s++) {
+
+        int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+        int MaxBlockCount = (1 << Shift);
+        
+        KeyToMaskMap[s] = (LLU*)malloc(sizeof(LLU)*(1<<MaxBlockCount));
+
+        BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
+
+        for (int blockind = 0; blockind < (1<<MaxBlockCount); blockind++) {
+
+            BitBoard OccupancyMask = GetOccupancyMaskFromIndex(blockind, BaseMask);
+            BitBoard AttackMask = CalculateAim(s, OccupancyMask, PieceType);
+
+            int key = (MagicsBuff[s] * OccupancyMask) >> (64-Shift);
+            KeyToMaskMap[s][key] = AttackMask;
+
 
     }
 
