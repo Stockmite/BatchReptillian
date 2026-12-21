@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdbool.h>
 
 #include <math.h>
 
@@ -750,38 +751,51 @@ BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask) {
 
 }
 
-int GetAttackCardinality(Square location,  Piece PieceType) {
-
-    int AttackCardinality = 1;
-
-    //Shhh, you have NOT seen this anywhere else, shush
-    int BishopDirections[4] = {NE, NW, SW, SE};
-    int RookDirections[4] = {N, W, S, E};
-
-    for (int DirIndex = 0; DirIndex < 4; DirIndex++) {
-
-        int Direction = (PieceType == Rook) ? RookDirections[DirIndex] : BishopDirections[DirIndex];
-
-        int raylen = GetPopCount(AimAttack(location, EmptyBoard, Direction));
-        AttackCardinality = (raylen>0) ? AttackCardinality*raylen : AttackCardinality;
-    }
-
-    return AttackCardinality;
-
-}
-
 void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
 
     for (Square s = 0; s < TotalNumberOfSquares; s++) {
 
         int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
-        int MaxAttackCount = (PieceType == Rook) ? RookAttackCardinality[s] : BishopAttackCardinality[s];
         int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+
+        BitBoard * BlockerMasks = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
+        BitBoard * AttackPerBlock = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
+
+        BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
 
         for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
+            BlockerMasks[blockind] = GetOccupancyMaskFromIndex(blockind, BaseMask);
+            AttackPerBlock[blockind] = CalculateAim(s, BlockerMasks[blockind], PieceType);
 
+        }
 
+        LLU PotentialNumber = 0;
+        bool HasNumberBeenFound = false;
+
+        while (!HasNumberBeenFound) {
+
+            //We want a massive number with a low pop count, so we do this lol
+            PotentialNumber = RandomLLU()&RandomLLU()&RandomLLU();
+
+            LLU * KeyToMaskMap = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
+            for (int i = 0; i < MaxBlockCount; i++) {KeyToMaskMap[i] = NoSquares;}
+
+            for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
+
+                LLU AllegedKey = (PotentialNumber * BlockerMasks[blockind]) >> (64-Shift);
+
+                if (KeyToMaskMap[AllegedKey] == NoSquares) 
+                {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
+                else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {break;}
+
+                if (blockind == MaxBlockCount-1) {
+                    HasNumberBeenFound = true; MagicsBuff[s] = PotentialNumber;
+                }
+
+            }
+
+            
         }
 
     }
