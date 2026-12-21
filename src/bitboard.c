@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 #include <math.h>
 
 typedef unsigned long long BitBoard;
@@ -233,6 +235,15 @@ BitBoard IsValidDestination(Square Dest, Square Origin) {
 
 }
 
+BitBoard RandomLLU() {
+
+    BitBoard N1, N2, N3, N4;
+    N1 = (BitBoard)(rand()) & 0xFFFF; N2 = (BitBoard)(rand()) & 0xFFFF;
+    N3 = (BitBoard)(rand()) & 0xFFFF; N4 = (BitBoard)(rand()) & 0xFFFF;
+    return N1 | (N2 << 16) | (N3 << 32) | (N4 << 48);
+
+}
+
 BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
     BitBoard XRay = NoSquares;
@@ -317,7 +328,7 @@ BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) 
 
 }
 
-BitBoard GetAttackMaskFromKey() {
+void GenerateMagics() {
 
 
 
