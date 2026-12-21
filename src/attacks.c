@@ -82,8 +82,18 @@ BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
 BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, LLU MagicsBuff[SquareTotal], LLU * KeyToMaskMap[SquareTotal]) {
 
-    int key = (GetOccupancyMask(RookSquare, AllPieces, Rook) * MagicsBuff[RookSquare]) >> (64-RookShifts[RookSquare]);
+    BitBoard BlockerMask = GetOccupancyMask(RookSquare, AllPieces, Rook);
+    int key = (BlockerMask * MagicsBuff[RookSquare]) >> (64-RookShifts[RookSquare]);
 
     return KeyToMaskMap[RookSquare][key];
+
+}
+
+BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces, LLU MagicsBuff[SquareTotal], LLU * KeyToMaskMap[SquareTotal]) {
+
+    BitBoard BlockerMask = GetOccupancyMask(BishopSquare, AllPieces, Bishop);
+    int key = (BlockerMask * MagicsBuff[BishopSquare]) >> (64-BishopShifts[BishopSquare]);
+
+    return KeyToMaskMap[BishopSquare][key];
 
 }
