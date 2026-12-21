@@ -3,6 +3,7 @@
 #include <math.h>
 
 typedef unsigned long long BitBoard;
+typedef unsigned long long LLU;
 typedef unsigned short int Square;
 
 typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
@@ -235,11 +236,11 @@ BitBoard IsValidDestination(Square Dest, Square Origin) {
 
 }
 
-BitBoard RandomLLU() {
+LLU RandomLLU() {
 
-    BitBoard N1, N2, N3, N4;
-    N1 = (BitBoard)(rand()) & 0xFFFF; N2 = (BitBoard)(rand()) & 0xFFFF;
-    N3 = (BitBoard)(rand()) & 0xFFFF; N4 = (BitBoard)(rand()) & 0xFFFF;
+    LLU N1, N2, N3, N4;
+    N1 = (LLU)(rand()) & 0xFFFF; N2 = (LLU)(rand()) & 0xFFFF;
+    N3 = (LLU)(rand()) & 0xFFFF; N4 = (LLU)(rand()) & 0xFFFF;
     return N1 | (N2 << 16) | (N3 << 32) | (N4 << 48);
 
 }
@@ -328,7 +329,24 @@ BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) 
 
 }
 
-void GenerateMagics() {
+int IndexOccupancyMask(BitBoard OccupancyMask, BitBoard BaseMask) {
+
+    int index = 0;
+
+    for (int shift = 0; BaseMask; shift++) {
+
+        BitBoard CurLSB = GetLSB(BaseMask);
+        if (CurLSB&OccupancyMask) {index |= (1 << shift);}
+
+        BaseMask ^= CurLSB;
+
+    }
+
+    return index;
+
+}
+
+void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
 
 
 
