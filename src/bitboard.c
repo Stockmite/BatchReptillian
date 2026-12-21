@@ -751,6 +751,22 @@ BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask) {
 
 }
 
+void GetBlockerAndAttackMasks(BitBoard * BlockerBuff, BitBoard * AttackBuff, Square s, Piece PieceType) {
+
+    BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
+    int MaxBlockCount = GetPopCount(BaseMask); //All in the name of legibility
+
+    for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
+
+            BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
+
+            BlockerBuff[blockind] = GetOccupancyMaskFromIndex(blockind, BaseMask);
+            AttackBuff[blockind] = CalculateAim(s, BlockerBuff[blockind], PieceType);
+
+    }
+
+}
+
 void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
 
     for (Square s = 0; s < TotalNumberOfSquares; s++) {
@@ -761,14 +777,7 @@ void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
         BitBoard * BlockerMasks = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
         BitBoard * AttackPerBlock = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
 
-        BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
-
-        for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
-
-            BlockerMasks[blockind] = GetOccupancyMaskFromIndex(blockind, BaseMask);
-            AttackPerBlock[blockind] = CalculateAim(s, BlockerMasks[blockind], PieceType);
-
-        }
+        GetBlockerAndAttackMasks(BlockerMasks, AttackPerBlock, s, PieceType);
 
         LLU PotentialNumber = 0;
         bool HasNumberBeenFound = false;
@@ -795,8 +804,15 @@ void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
 
             }
 
-            
+            free(KeyToMaskMap);
+            KeyToMaskMap = NULL;
         }
+
+        free(BlockerMasks);
+        BlockerMasks = NULL;
+        
+        free(AttackPerBlock);
+        AttackPerBlock = NULL;
 
     }
 
