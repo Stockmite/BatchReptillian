@@ -1,8 +1,6 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
-#include <math.h>
-
 typedef unsigned long long BitBoard;
 typedef unsigned long long LLU;
 typedef unsigned short int Square;
@@ -23,6 +21,11 @@ typedef struct {
     BitBoard PreviousPawnPlacement;
 
 } Board;
+
+typedef struct {
+    Piece PieceType;
+    Square s;
+} PieceInfo;
 
 #define FileLength 8
 #define RankLength 8
@@ -401,6 +404,8 @@ int RookShifts[TotalNumberOfSquares] = {12,
 11,
 12};
 
+//(The "Shifts" are actually the pop count of base masks)
+
 int BishopBlockerCardinality[TotalNumberOfSquares] = {128,
 128,
 128,
@@ -751,19 +756,45 @@ BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask) {
 
 }
 
-void GetBlockerAndAttackMasks(BitBoard * BlockerBuff, BitBoard * AttackBuff, Square s, Piece PieceType) {
+void GetBlockerAndAttackMasks(BitBoard * BlockerBuff, BitBoard * AttackBuff, PieceInfo info) {
 
-    BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
+    BitBoard BaseMask = GetOccupancyMask(info.s, EmptyBoard, info.PieceType);
     int MaxBlockCount = GetPopCount(BaseMask); //All in the name of legibility
 
     for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
-            BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
-
-            BlockerBuff[blockind] = GetOccupancyMaskFromIndex(blockind, BaseMask);
-            AttackBuff[blockind] = CalculateAim(s, BlockerBuff[blockind], PieceType);
+        BlockerBuff[blockind] = GetOccupancyMaskFromIndex(blockind, BaseMask);
+        AttackBuff[blockind] = CalculateAim(info.s, BlockerBuff[blockind], info.PieceType);
 
     }
+
+}
+
+bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInfo info) {
+
+    Square s = info.s;
+    Piece PieceType = info.PieceType;
+
+    int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
+    int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+
+    LLU * KeyToMaskMap = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
+    for (int i = 0; i < MaxBlockCount; i++) {KeyToMaskMap[i] = NoSquares;}
+
+    for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
+
+        LLU AllegedKey = (num * BlockerMasks[blockind]) >> (64-Shift);
+
+        if (KeyToMaskMap[AllegedKey] == NoSquares) 
+        {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
+        else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {break;}
+
+    }
+
+    free(KeyToMaskMap);
+    KeyToMaskMap = NULL;
+
+    return true;
 
 }
 
@@ -771,13 +802,13 @@ void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
 
     for (Square s = 0; s < TotalNumberOfSquares; s++) {
 
+        PieceInfo info; info.PieceType = PieceType; info.s = s;
         int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
-        int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
 
         BitBoard * BlockerMasks = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
         BitBoard * AttackPerBlock = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
 
-        GetBlockerAndAttackMasks(BlockerMasks, AttackPerBlock, s, PieceType);
+        GetBlockerAndAttackMasks(BlockerMasks, AttackPerBlock, info);
 
         LLU PotentialNumber = 0;
         bool HasNumberBeenFound = false;
@@ -787,25 +818,8 @@ void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
             //We want a massive number with a low pop count, so we do this lol
             PotentialNumber = RandomLLU()&RandomLLU()&RandomLLU();
 
-            LLU * KeyToMaskMap = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
-            for (int i = 0; i < MaxBlockCount; i++) {KeyToMaskMap[i] = NoSquares;}
-
-            for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
-
-                LLU AllegedKey = (PotentialNumber * BlockerMasks[blockind]) >> (64-Shift);
-
-                if (KeyToMaskMap[AllegedKey] == NoSquares) 
-                {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
-                else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {break;}
-
-                if (blockind == MaxBlockCount-1) {
-                    HasNumberBeenFound = true; MagicsBuff[s] = PotentialNumber;
-                }
-
-            }
-
-            free(KeyToMaskMap);
-            KeyToMaskMap = NULL;
+            HasNumberBeenFound = IsMagic(PotentialNumber, BlockerMasks, AttackPerBlock, info);
+            if (HasNumberBeenFound) {MagicsBuff[s] = PotentialNumber;}
         }
 
         free(BlockerMasks);
