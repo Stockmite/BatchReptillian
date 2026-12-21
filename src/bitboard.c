@@ -733,6 +733,23 @@ int IndexOccupancyMask(BitBoard OccupancyMask, BitBoard BaseMask) {
 
 }
 
+BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask) {
+
+    BitBoard OccupancyMask = NoSquares;
+
+    for (int shift = 0; BaseMask; shift++) {
+
+        BitBoard CurLSB = GetLSB(BaseMask);
+        if ((index >> shift)&1) {OccupancyMask |= CurLSB;}
+
+        BaseMask ^= CurLSB;
+
+    }
+    
+    return OccupancyMask;
+
+}
+
 int GetAttackCardinality(Square location,  Piece PieceType) {
 
     int AttackCardinality = 1;
@@ -753,12 +770,19 @@ int GetAttackCardinality(Square location,  Piece PieceType) {
 
 }
 
-void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], BitBoard ** MasksPerKeys, Piece PieceType) {
+void GenerateMagics(LLU MagicsBuff[TotalNumberOfSquares], Piece PieceType) {
 
     for (Square s = 0; s < TotalNumberOfSquares; s++) {
 
-        int MaxBlockCount = GetPopCount(CalculateAim(s, EmptyBoard, PieceType));
+        int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
+        int MaxAttackCount = (PieceType == Rook) ? RookAttackCardinality[s] : BishopAttackCardinality[s];
+        int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
 
+        for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
+
+
+
+        }
 
     }
 
