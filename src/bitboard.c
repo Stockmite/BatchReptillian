@@ -403,6 +403,70 @@ int RookShifts[SquareTotal] = {12,
 11,
 11,
 12};
+BitBoard RBaseMasks[SquareTotal] = {282578800148742llu,
+565157600297484llu,
+1130315200594970llu,
+2260630401189942llu,
+4521260802379886llu,
+9187201950435737438llu,
+9187201950435737406llu,
+9223372036854775678llu,
+282578800150016llu,
+565157600300032llu,
+1130315200600576llu,
+2260630401201664llu,
+4521260802403840llu,
+9187201950435729150llu,
+9187201950435720958llu,
+9223372036854742782llu,
+282578800476416llu,
+565157600952832llu,
+1130315202036736llu,
+2260630404204544llu,
+4521260808540160llu,
+9187201950433607422llu,
+9187201950431510270llu,
+9223372036846321406llu,
+282578884034816llu,
+565157768069632llu,
+1130315569693696llu,
+2260631172941824llu,
+4521262379438080llu,
+9187201949890445054llu,
+9187201949353574142llu,
+9223372034690449150llu,
+282600274985216llu,
+565200549970432llu,
+1130409689875456llu,
+2260827969685504llu,
+4521664529305600llu,
+9187201810840878846llu,
+9187201673401925374llu,
+9223371482787151614llu,
+288076358287616llu,
+576152716575232llu,
+1154504456406016llu,
+2311207936067584llu,
+4624614895390720llu,
+9187166214151929598llu,
+9187131029779840766llu,
+9223230195542982398llu,
+1689953683702016llu,
+3379907367404032llu,
+7322764688229376llu,
+15208479329880064llu,
+30979908613181440llu,
+9178053461780922110llu,
+9169046262526181118llu,
+9187060661035663102llu,
+432628143027716352llu,
+865256286055432704llu,
+1874627760186721280llu,
+3893370708449298432llu,
+7930856604974452736llu,
+6845188854803005182llu,
+4539345845589311230llu,
+9151031864016699134llu};
 
 //(The "Shifts" are actually the pop count of base masks)
 
@@ -598,6 +662,7 @@ int BishopShifts[SquareTotal] = {6,
 7,
 7,
 6};
+BitBoard BBaseMasks[SquareTotal];
 
 BitBoard GetLSB(BitBoard BB) {
 
@@ -708,6 +773,26 @@ BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) 
 
     switch (PieceType) {
         case Bishop:
+            RelevantBits = CalculateAim(location, EmptyBoard, PieceType);
+            break;
+        case Rook:
+            RelevantBits |= (AimAttack(location, EmptyBoard, N));
+            RelevantBits |= (AimAttack(location, EmptyBoard, S));
+            RelevantBits |= (AimAttack(location, EmptyBoard, W));
+            RelevantBits |= (AimAttack(location, EmptyBoard, E));
+            break;
+    }
+
+    return RelevantBits & AllPieces;
+
+}
+
+BitBoard GetBaseMask(Square location, Piece PieceType) {
+
+    BitBoard RelevantBits = NoSquares;
+
+    switch (PieceType) {
+        case Bishop:
             RelevantBits = CalculateAim(location, EmptyBoard, PieceType) & ~(aFile&hFile&Rank1&Rank8);
             break;
         case Rook:
@@ -718,7 +803,7 @@ BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) 
             break;
     }
 
-    return RelevantBits & AllPieces;
+    return RelevantBits;
 
 }
 
@@ -851,7 +936,7 @@ void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal
         
         KeyToMaskMap[s] = (LLU*)malloc(sizeof(LLU)*(1<<MaxBlockCount));
 
-        BitBoard BaseMask = GetOccupancyMask(s, EmptyBoard, PieceType);
+        BitBoard BaseMask = GetBaseMask(s, PieceType);
 
         for (int blockind = 0; blockind < (1<<MaxBlockCount); blockind++) {
 

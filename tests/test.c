@@ -22,4 +22,5 @@ int main() {
 
     ViewMask(MaskNo4);
     ViewMask(AllegedRookMask);
+
 }
