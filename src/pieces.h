@@ -36,3 +36,10 @@
 
     } MagicsData;
 #endif
+
+extern BitBoard KingAttacks(Square KingSquare);
+extern BitBoard KnightAttacks(Square KnightSquare);
+extern BitBoard PawnAttacks(Square PawnSquare, Side PawnSide);
+extern BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, MagicsData RMagicsData);
+extern BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces, MagicsData BMagicsData);
+extern BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces, MagicsData RMagicsData, MagicsData BMagicsData);
