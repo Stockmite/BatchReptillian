@@ -36,6 +36,13 @@ typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
     typedef unsigned long long LLU;
 #endif
 
+typedef struct {
+
+    LLU Magics[SquareTotal];
+    LLU* KeyMask[SquareTotal];
+
+} MagicsData;
+
 BitBoard KingAttacks(Square KingSquare) {
 
     //**Might** be faster to just compute all the moves in advance, but oh well
@@ -80,20 +87,26 @@ BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
 }
 
-BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, LLU MagicsBuff[SquareTotal], LLU * KeyToMaskMap[SquareTotal]) {
+BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, MagicsData RMagicsData) {
 
     BitBoard BlockerMask = GetOccupancyMask(RookSquare, AllPieces, Rook);
-    int key = (BlockerMask * MagicsBuff[RookSquare]) >> (64-RookShifts[RookSquare]);
+    int key = (BlockerMask * RMagicsData.Magics[RookSquare]) >> (64-RookShifts[RookSquare]);
 
-    return KeyToMaskMap[RookSquare][key];
+    return RMagicsData.KeyMask[RookSquare][key];
 
 }
 
-BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces, LLU MagicsBuff[SquareTotal], LLU * KeyToMaskMap[SquareTotal]) {
+BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces, MagicsData BMagicsData) {
 
     BitBoard BlockerMask = GetOccupancyMask(BishopSquare, AllPieces, Bishop);
-    int key = (BlockerMask * MagicsBuff[BishopSquare]) >> (64-BishopShifts[BishopSquare]);
+    int key = (BlockerMask * BMagicsData.Magics[BishopSquare]) >> (64-BishopShifts[BishopSquare]);
 
-    return KeyToMaskMap[BishopSquare][key];
+    return BMagicsData.KeyMask[BishopSquare][key];
+
+}
+
+BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces, MagicsData RMagicsData, MagicsData BMagicsData) {
+
+    return RookAttacks(QueenSquare, AllPieces, RMagicsData) | BishopAttacks(QueenSquare, AllPieces, BMagicsData);
 
 }
