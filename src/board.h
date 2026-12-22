@@ -4,6 +4,20 @@
     typedef unsigned long long BitBoard;
 #endif
 
+#ifndef SquareTotal
+    #define SquareTotal 64
+#endif
+
+#ifndef FileLength
+    #define FileLength 8
+    #define RankLength 8
+#endif
+
+#ifndef EmptyBoard
+    #define EmptyBoard 0ull
+    #define NoSquares 0ull
+#endif
+
 void ViewMask(BitBoard Mask) {
 
     printf("\n");
@@ -28,8 +42,12 @@ void ViewMask(BitBoard Mask) {
 
 }
 
-BitBoard CreateMaskPerRank(BitBoard Ranks[8]) {
+BitBoard CreateMaskPerRank(BitBoard Ranks[RankLength]) {
 
-    
+    BitBoard Mask = NoSquares;
+
+    for (int r = 0; r < RankLength; r++) {Mask |= (RankLength << (RankLength*r));}
+
+    return Mask;
 
 }
