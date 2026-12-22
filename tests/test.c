@@ -9,7 +9,8 @@ int main() {
 
     //We will begin with the easier attacks: King and Knight
 
-    BitBoard FirstKnightMaskNo1;
+    BitBoard MaskNo1Ranks[RankCount] = {};
+    BitBoard MaskNo1;
 
 
 }

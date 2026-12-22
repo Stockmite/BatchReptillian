@@ -27,8 +27,8 @@ typedef struct {
     Square s;
 } PieceInfo;
 
-#define FileLength 8
-#define RankLength 8
+#define FileCount 8
+#define RankCount 8
 #define PossibleDiagonals 64
 #define PossibleAntiDs 64
 
@@ -43,7 +43,7 @@ BitBoard Rank1 = 0xFFull;
 BitBoard hFile = 0x8080808080808080ull;
 BitBoard aFile = 0x101010101010101ull;
 
-BitBoard RankLookup[RankLength] = {
+BitBoard RankLookup[RankCount] = {
     255ull,
     65280ull,
     16711680ull,
@@ -54,7 +54,7 @@ BitBoard RankLookup[RankLength] = {
     18374686479671623680ull
 };
 
-BitBoard FileLookup[FileLength] = {
+BitBoard FileLookup[FileCount] = {
     72340172838076673ull,
     144680345676153346ull,
     289360691352306692ull,

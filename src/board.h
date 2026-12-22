@@ -8,9 +8,9 @@
     #define SquareTotal 64
 #endif
 
-#ifndef FileLength
-    #define FileLength 8
-    #define RankLength 8
+#ifndef FileCount
+    #define FileCount 8
+    #define RankCount 8
 #endif
 
 #ifndef EmptyBoard
@@ -42,11 +42,11 @@ void ViewMask(BitBoard Mask) {
 
 }
 
-BitBoard CreateMaskPerRank(BitBoard Ranks[RankLength]) {
+BitBoard CreateMaskPerRank(BitBoard Ranks[RankCount]) {
 
     BitBoard Mask = NoSquares;
 
-    for (int r = 0; r < RankLength; r++) {Mask |= (RankLength << (RankLength*r));}
+    for (int r = 0; r < RankCount; r++) {Mask |= (Ranks[r] << (FileCount*r));}
 
     return Mask;
 

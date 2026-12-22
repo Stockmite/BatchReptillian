@@ -16,15 +16,15 @@ typedef unsigned long long LLU;
 
 #define SquareTotal 64
 
-#define FileLength 8
-#define RankLength 8
+#define FileCount 8
+#define RankCount 8
 #define PossibleDiagonals 64
 #define PossibleAntiDs 64
 
 #endif
 
-extern BitBoard RankLookup[RankLength];
-extern BitBoard FileLookup[RankLength];
+extern BitBoard RankLookup[RankCount];
+extern BitBoard FileLookup[FileCount];
 
 extern BitBoard DiagonalLookup[SquareTotal];
 extern BitBoard AntiDLookup[SquareTotal];
