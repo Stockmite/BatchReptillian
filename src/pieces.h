@@ -29,6 +29,9 @@
     } MagicsData;
 #endif
 
+extern void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType);
+extern void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType);
+
 extern BitBoard KingAttacks(Square KingSquare);
 extern BitBoard KnightAttacks(Square KnightSquare);
 extern BitBoard PawnAttacks(Square PawnSquare, Side PawnSide);
