@@ -1,5 +1,6 @@
 typedef unsigned long long BitBoard;
 typedef unsigned short int Square;
+typedef unsigned long long LLU;
 
 #ifndef N
 
