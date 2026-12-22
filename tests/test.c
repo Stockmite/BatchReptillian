@@ -9,10 +9,10 @@ int main() {
 
     //We will begin with the easier attacks: King and Knight
 
-    BitBoard MaskNo1Ranks[RankCount] = {0xA, 0x11, 0x0, 0x11, 0xA, 0x0, 0x0, 0x0};
+    BitBoard MaskNo1Ranks[RankCount] = {0x11, 0x0, 0x11, 0xA, 0x0, 0x0, 0x0, 0x0};
     BitBoard MaskNo1 = CreateMaskPerRank(MaskNo1Ranks);
 
-    BitBoard AllegedKnightMask = KnightAttacks(c3);
+    BitBoard AllegedKnightMask = KnightAttacks(c2);
 
     AssertEquals(AllegedKnightMask, MaskNo1);
 
