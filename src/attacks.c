@@ -1,16 +1,4 @@
 #include "bitboard.h"
-
-typedef enum {Black,White} Side;
-typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
-
-#ifndef Side
-    typedef enum {Black,White} Side;
-#endif
-
-#ifndef Piece
-    typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
-#endif
-
 #ifndef Board
     typedef struct {
     BitBoard Kings;

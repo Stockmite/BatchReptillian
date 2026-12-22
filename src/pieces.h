@@ -20,14 +20,6 @@
 } Board;
 #endif
 
-#ifndef Side
-    typedef enum {Black,White} Side;
-#endif
-
-#ifndef Piece
-    typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
-#endif
-
 #ifndef MagicsData
     typedef struct {
 

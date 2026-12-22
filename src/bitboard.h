@@ -2,6 +2,9 @@ typedef unsigned long long BitBoard;
 typedef unsigned short int Square;
 typedef unsigned long long LLU;
 
+typedef enum {Black,White} Side;
+typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
+
 #ifndef N
 
 #define N 8
