@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 typedef unsigned long long BitBoard;
 typedef unsigned long long LLU;
@@ -403,70 +404,70 @@ int RookShifts[SquareTotal] = {12,
 11,
 11,
 12};
-BitBoard RBaseMasks[SquareTotal] = {282578800148742llu,
-565157600297484llu,
-1130315200594970llu,
-2260630401189942llu,
-4521260802379886llu,
-9187201950435737438llu,
-9187201950435737406llu,
-9223372036854775678llu,
-282578800150016llu,
-565157600300032llu,
-1130315200600576llu,
-2260630401201664llu,
-4521260802403840llu,
-9187201950435729150llu,
-9187201950435720958llu,
-9223372036854742782llu,
-282578800476416llu,
-565157600952832llu,
-1130315202036736llu,
-2260630404204544llu,
-4521260808540160llu,
-9187201950433607422llu,
-9187201950431510270llu,
-9223372036846321406llu,
-282578884034816llu,
-565157768069632llu,
-1130315569693696llu,
-2260631172941824llu,
-4521262379438080llu,
-9187201949890445054llu,
-9187201949353574142llu,
-9223372034690449150llu,
-282600274985216llu,
-565200549970432llu,
-1130409689875456llu,
-2260827969685504llu,
-4521664529305600llu,
-9187201810840878846llu,
-9187201673401925374llu,
-9223371482787151614llu,
-288076358287616llu,
-576152716575232llu,
-1154504456406016llu,
-2311207936067584llu,
-4624614895390720llu,
-9187166214151929598llu,
-9187131029779840766llu,
-9223230195542982398llu,
-1689953683702016llu,
-3379907367404032llu,
-7322764688229376llu,
-15208479329880064llu,
-30979908613181440llu,
-9178053461780922110llu,
-9169046262526181118llu,
-9187060661035663102llu,
-432628143027716352llu,
-865256286055432704llu,
-1874627760186721280llu,
-3893370708449298432llu,
-7930856604974452736llu,
-6845188854803005182llu,
-4539345845589311230llu,
-9151031864016699134llu};
+BitBoard RBaseMasks[SquareTotal] = {282578800148990llu,
+565157600297725llu,
+1130315200595195llu,
+2260630401190135llu,
+4521260802380015llu,
+9042521604759775llu,
+18085043209519295llu,
+36170086419038335llu,
+282578800213504llu,
+565157600361728llu,
+1130315200658176llu,
+2260630401251072llu,
+4521260802436864llu,
+9042521604808448llu,
+18085043209551616llu,
+36170086419037952llu,
+282578816729344llu,
+565157616747008llu,
+1130315216782336llu,
+2260630416852992llu,
+4521260816994304llu,
+9042521617276928llu,
+18085043217842176llu,
+36170086418972672llu,
+282583044784384llu,
+565161811378688llu,
+1130319344567296llu,
+2260634410944512llu,
+4521264543698944llu,
+9042524809207808llu,
+18085045340225536llu,
+36170086402260992llu,
+283665426874624llu,
+566235637088768llu,
+1131376057517056llu,
+2261656898373632llu,
+4522218580086784llu,
+9043341943513088llu,
+18085588670365696llu,
+36170082124070912llu,
+560755241976064llu,
+841135018869248llu,
+1401894572655616llu,
+2523413680228352llu,
+4766451895373824llu,
+9252528325664768llu,
+18224681186246656llu,
+36168986907410432llu,
+71495747907944704llu,
+71215376754672128llu,
+70654634448126976llu,
+69533149835036672llu,
+67290180608856064llu,
+62804242156494848llu,
+53832365251772416llu,
+35888611442327552llu,
+18302911464433844480llu,
+18231136449196065280llu,
+18087586418720506880llu,
+17800486357769390080llu,
+17226286235867156480llu,
+16077885992062689280llu,
+13781085504453754880llu,
+9187484529235886080llu};
 
 //(The "Shifts" are actually the pop count of base masks)
 
@@ -662,7 +663,70 @@ int BishopShifts[SquareTotal] = {6,
 7,
 7,
 6};
-BitBoard BBaseMasks[SquareTotal];
+BitBoard BBaseMasks[SquareTotal] = {18049651735527936llu,
+70506452091904llu,
+275415828992llu,
+1075975168llu,
+38021120llu,
+8657588224llu,
+2216338399232llu,
+567382630219776llu,
+9024825867763712llu,
+18049651735527424llu,
+70506452221952llu,
+275449643008llu,
+9733406720llu,
+2216342585344llu,
+567382630203392llu,
+1134765260406784llu,
+4512412933816832llu,
+9024825867633664llu,
+18049651768822272llu,
+70515108615168llu,
+2491752130560llu,
+567383701868544llu,
+1134765256220672llu,
+2269530512441344llu,
+2256206450263040llu,
+4512412900526080llu,
+9024834391117824llu,
+18051867805491712llu,
+637888545440768llu,
+1135039602493440llu,
+2269529440784384llu,
+4539058881568768llu,
+1128098963916800llu,
+2256197927833600llu,
+4514594912477184llu,
+9592139778506752llu,
+19184279556981248llu,
+2339762086609920llu,
+4538784537380864llu,
+9077569074761728llu,
+562958610993152llu,
+1125917221986304llu,
+2814792987328512llu,
+5629586008178688llu,
+11259172008099840llu,
+22518341868716544llu,
+9007336962655232llu,
+18014673925310464llu,
+2216338399232llu,
+4432676798464llu,
+11064376819712llu,
+22137335185408llu,
+44272556441600llu,
+87995357200384llu,
+35253226045952llu,
+70506452091904llu,
+567382630219776llu,
+1134765260406784llu,
+2832480465846272llu,
+5667157807464448llu,
+11333774449049600llu,
+22526811443298304llu,
+9024825867763712llu,
+18049651735527936llu};
 
 BitBoard GetLSB(BitBoard BB) {
 
@@ -689,7 +753,7 @@ BitBoard IsValidDestination(Square Dest, Square Origin) {
 
     if ((Dest > 63) || (Dest < 0)) {return NoSquares;}
 
-    return (abs(GetSquareFile(Dest)) - abs(GetSquareFile(Origin)) <= 2) ? SquareBB(Dest) : 0ull;
+    return (abs((GetSquareFile(Dest)) - GetSquareFile(Origin)) <= 2) ? SquareBB(Dest) : NoSquares;
 
 }
 
@@ -739,7 +803,7 @@ BitBoard AimAttack(Square location, BitBoard AllPieces, int Direction) {
         SpecificAim |= ValidDest;
 
         CurSquare += Direction;
-        ValidDest = IsValidDestination(CurSquare, location);
+        ValidDest = IsValidDestination(CurSquare, CurSquare-Direction);
 
         if (AllPieces & SquareBB(CurSquare)) {break;}
 
@@ -773,37 +837,17 @@ BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) 
 
     switch (PieceType) {
         case Bishop:
-            RelevantBits = CalculateAim(location, EmptyBoard, PieceType);
-            break;
-        case Rook:
-            RelevantBits |= (AimAttack(location, EmptyBoard, N));
-            RelevantBits |= (AimAttack(location, EmptyBoard, S));
-            RelevantBits |= (AimAttack(location, EmptyBoard, W));
-            RelevantBits |= (AimAttack(location, EmptyBoard, E));
-            break;
-    }
-
-    return RelevantBits & AllPieces;
-
-}
-
-BitBoard GetBaseMask(Square location, Piece PieceType) {
-
-    BitBoard RelevantBits = NoSquares;
-
-    switch (PieceType) {
-        case Bishop:
-            RelevantBits = CalculateAim(location, EmptyBoard, PieceType) & ~(aFile&hFile&Rank1&Rank8);
+            RelevantBits = CalculateAim(location, EmptyBoard, PieceType) & ~(aFile|hFile|Rank1|Rank8);
             break;
         case Rook:
             RelevantBits |= (AimAttack(location, EmptyBoard, N) & ~Rank8);
             RelevantBits |= (AimAttack(location, EmptyBoard, S) & ~Rank1);
-            RelevantBits |= (AimAttack(location, EmptyBoard, W) & ~aFile);
-            RelevantBits |= (AimAttack(location, EmptyBoard, E) & ~hFile);
+            RelevantBits |= (AimAttack(location, EmptyBoard, W) & ~hFile);
+            RelevantBits |= (AimAttack(location, EmptyBoard, E) & ~aFile);
             break;
     }
 
-    return RelevantBits;
+    return RelevantBits & AllPieces;
 
 }
 
@@ -843,13 +887,15 @@ BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask) {
 
 void GetBlockerAndAttackMasks(BitBoard * BlockerBuff, BitBoard * AttackBuff, PieceInfo info) {
 
-    BitBoard BaseMask = GetOccupancyMask(info.s, EmptyBoard, info.PieceType);
+    Piece PieceType = info.PieceType; Square s = info.s;
+    
+    BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
     int MaxBlockCount = GetPopCount(BaseMask); //All in the name of legibility
 
     for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
         BlockerBuff[blockind] = GetOccupancyMaskFromIndex(blockind, BaseMask);
-        AttackBuff[blockind] = CalculateAim(info.s, BlockerBuff[blockind], info.PieceType);
+        AttackBuff[blockind] = CalculateAim(s, BlockerBuff[blockind], PieceType);
 
     }
 
@@ -936,7 +982,7 @@ void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal
         
         KeyToMaskMap[s] = (LLU*)malloc(sizeof(LLU)*(1<<MaxBlockCount));
 
-        BitBoard BaseMask = GetBaseMask(s, PieceType);
+        BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
 
         for (int blockind = 0; blockind < (1<<MaxBlockCount); blockind++) {
 
