@@ -1,4 +1,5 @@
 #include "bitboard.h"
+
 #ifndef Board
     typedef struct {
     BitBoard Kings;
@@ -79,6 +80,7 @@ BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, MagicsData RMagicsDa
 
     BitBoard BlockerMask = GetOccupancyMask(RookSquare, AllPieces, Rook);
     int key = (BlockerMask * RMagicsData.Magics[RookSquare]) >> (64-RookShifts[RookSquare]);
+    printf("%llu\n", RMagicsData.Magics[RookSquare]);
 
     return RMagicsData.KeyMask[RookSquare][key];
 

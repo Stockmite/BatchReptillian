@@ -1,8 +1,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
-#include <stdio.h>
 
 typedef unsigned long long BitBoard;
+typedef BitBoard* BBlist;
 typedef unsigned long long LLU;
 typedef unsigned short int Square;
 
@@ -842,8 +842,8 @@ BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType) 
         case Rook:
             RelevantBits |= (AimAttack(location, EmptyBoard, N) & ~Rank8);
             RelevantBits |= (AimAttack(location, EmptyBoard, S) & ~Rank1);
-            RelevantBits |= (AimAttack(location, EmptyBoard, W) & ~hFile);
-            RelevantBits |= (AimAttack(location, EmptyBoard, E) & ~aFile);
+            RelevantBits |= (AimAttack(location, EmptyBoard, W) & ~aFile);
+            RelevantBits |= (AimAttack(location, EmptyBoard, E) & ~hFile);
             break;
     }
 
@@ -885,12 +885,15 @@ BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask) {
 
 }
 
-void GetBlockerAndAttackMasks(BitBoard * BlockerBuff, BitBoard * AttackBuff, PieceInfo info) {
+void GetBlockerAndAttackMasks(BBlist* BlockerMasks, BBlist* AttackMasks, PieceInfo info) {
 
     Piece PieceType = info.PieceType; Square s = info.s;
     
     BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
-    int MaxBlockCount = GetPopCount(BaseMask); //All in the name of legibility
+    int MaxBlockCount = 1 << GetPopCount(BaseMask); //All in the name of legibility
+
+    BitBoard* BlockerBuff = (BitBoard*)malloc(sizeof(BitBoard)*MaxBlockCount);
+    BitBoard* AttackBuff = (BitBoard*)malloc(sizeof(BitBoard)*MaxBlockCount);
 
     for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
@@ -898,6 +901,9 @@ void GetBlockerAndAttackMasks(BitBoard * BlockerBuff, BitBoard * AttackBuff, Pie
         AttackBuff[blockind] = CalculateAim(s, BlockerBuff[blockind], PieceType);
 
     }
+
+    *BlockerMasks = BlockerBuff; BlockerBuff = NULL;
+    *AttackMasks = AttackBuff; AttackBuff = NULL;
 
 }
 
@@ -941,24 +947,24 @@ void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
     for (Square s = 0; s < SquareTotal; s++) {
 
         PieceInfo info; info.PieceType = PieceType; info.s = s;
-        int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
+        BitBoard * BlockerMasks;
+        BitBoard * AttackPerBlock;
 
-        BitBoard * BlockerMasks = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
-        BitBoard * AttackPerBlock = (BitBoard*)(sizeof(BitBoard)*MaxBlockCount);
-
-        GetBlockerAndAttackMasks(BlockerMasks, AttackPerBlock, info);
+        GetBlockerAndAttackMasks(&BlockerMasks, &AttackPerBlock, info);
 
         LLU PotentialNumber = 0;
         bool HasNumberBeenFound = false;
 
         while (!HasNumberBeenFound) {
 
+            //0xFFFF000000000000
             //We want a massive number with a low pop count, so we do this lol
-            PotentialNumber = RandomLLU()&RandomLLU()&RandomLLU();
+            PotentialNumber = RandomLLU() & RandomLLU() & RandomLLU();
 
             HasNumberBeenFound = IsMagic(PotentialNumber, BlockerMasks, AttackPerBlock, info);
-            if (HasNumberBeenFound) {MagicsBuff[s] = PotentialNumber;}
         }
+
+        MagicsBuff[s] = PotentialNumber;
 
         free(BlockerMasks);
         BlockerMasks = NULL;
@@ -970,7 +976,7 @@ void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
 }
 
-void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType) {
+void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
     //Clearly more inefficient than building this functionality directly into the GenerateMagics
     //Func. Oh well, it's more pleasing for the eyes so I like it
@@ -980,7 +986,8 @@ void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal
         int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
         int MaxBlockCount = (1 << Shift);
         
-        KeyToMaskMap[s] = (LLU*)malloc(sizeof(LLU)*(1<<MaxBlockCount));
+        LLU* KeyMapOnSquare = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
+        for (int i = 0; i < MaxBlockCount; i++) {KeyMapOnSquare[i] = NoSquares;}
 
         BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
 
@@ -990,10 +997,11 @@ void GetMasksPerKeys(LLU * KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal
             BitBoard AttackMask = CalculateAim(s, OccupancyMask, PieceType);
 
             int key = (MagicsBuff[s] * OccupancyMask) >> (64-Shift);
-            KeyToMaskMap[s][key] = AttackMask;
-
+            KeyMapOnSquare[key] = AttackMask;
 
         }
+
+        KeyToMaskMap[s] = KeyMapOnSquare; KeyMapOnSquare = NULL;
 
     }
 

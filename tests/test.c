@@ -7,16 +7,14 @@
 
 int main() {
 
-    //We will begin with the easier attacks: King and Knight
-
-    BitBoard MaskNo4Ranks[RankCount] = {0xFE, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1};
+    BitBoard MaskNo4Ranks[RankCount] = {0x2, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1, 0x1};
     BitBoard MaskNo4 = CreateMaskPerRank(MaskNo4Ranks);
 
     MagicsData MagicsInfo;
     GenerateMagics(MagicsInfo.Magics, Rook);
     GetMasksPerKeys(MagicsInfo.KeyMask, MagicsInfo.Magics, Rook);
 
-    BitBoard AllegedRookMask = RookAttacks(a1, EmptyBoard, MagicsInfo);
+    BitBoard AllegedRookMask = RookAttacks(a1, 0x2, MagicsInfo);
 
     AssertEquals(AllegedRookMask, MaskNo4);
 
