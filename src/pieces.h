@@ -32,6 +32,10 @@
 extern void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType);
 extern void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType);
 
+extern BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask);
+extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
+extern BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType);
+
 extern BitBoard KingAttacks(Square KingSquare);
 extern BitBoard KnightAttacks(Square KnightSquare);
 extern BitBoard PawnAttacks(Square PawnSquare, Side PawnSide);

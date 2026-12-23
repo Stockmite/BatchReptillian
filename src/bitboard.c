@@ -1,6 +1,8 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#include <math.h>
+
 typedef unsigned long long BitBoard;
 typedef BitBoard* BBlist;
 typedef unsigned long long LLU;
@@ -802,10 +804,10 @@ BitBoard AimAttack(Square location, BitBoard AllPieces, int Direction) {
 
         SpecificAim |= ValidDest;
 
+        if (AllPieces & SquareBB(CurSquare)) {break;}
+
         CurSquare += Direction;
         ValidDest = IsValidDestination(CurSquare, CurSquare-Direction);
-
-        if (AllPieces & SquareBB(CurSquare)) {break;}
 
     }
 
@@ -955,11 +957,20 @@ void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
         LLU PotentialNumber = 0;
         bool HasNumberBeenFound = false;
 
+        int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+        BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
+
+        LLU minimumVal = 1llu < (63 - (Shift + log2(GetLSB(BaseMask))));
+
         while (!HasNumberBeenFound) {
 
-            //0xFFFF000000000000
             //We want a massive number with a low pop count, so we do this lol
             PotentialNumber = RandomLLU() & RandomLLU() & RandomLLU();
+
+            //We also wanna make sure the only time our magic product equals 0 is
+            //when the blockermask is 0. So we do two checks:
+            if (PotentialNumber < minimumVal) {continue;}
+            if (GetPopCount(PotentialNumber & 0xFFFF000000000000) > 6) {continue;}
 
             HasNumberBeenFound = IsMagic(PotentialNumber, BlockerMasks, AttackPerBlock, info);
         }
@@ -991,7 +1002,7 @@ void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal]
 
         BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
 
-        for (int blockind = 0; blockind < (1<<MaxBlockCount); blockind++) {
+        for (int blockind = 0; blockind < (MaxBlockCount); blockind++) {
 
             BitBoard OccupancyMask = GetOccupancyMaskFromIndex(blockind, BaseMask);
             BitBoard AttackMask = CalculateAim(s, OccupancyMask, PieceType);
