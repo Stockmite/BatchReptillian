@@ -922,7 +922,7 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
 
     for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
-        LLU AllegedKey = (num * BlockerMasks[blockind]) >> (64-Shift);
+        int AllegedKey = (int)((num * BlockerMasks[blockind]) >> (64-Shift));
 
         if (KeyToMaskMap[AllegedKey] == NoSquares) 
         {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
@@ -944,44 +944,53 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
 
 }
 
+LLU GetMagicForSquare(PieceInfo info) {
+
+    Piece PieceType = info.PieceType = PieceType; Square s = info.s;
+    BitBoard * BlockerMasks;
+    BitBoard * AttackPerBlock;
+
+    GetBlockerAndAttackMasks(&BlockerMasks, &AttackPerBlock, info);
+
+    LLU PotentialNumber = 0;
+    bool HasNumberBeenFound = false;
+
+    int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+    BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
+
+    LLU minimumLSB = GetLSB(BaseMask);
+
+    while (!HasNumberBeenFound) {
+
+            //We want a massive number with a low pop count, so we do this lol
+        PotentialNumber = RandomLLU() & RandomLLU() & RandomLLU();
+
+            //We also wanna make sure the only time our magic product equals 0 is
+            //when the blockermask is 0. So we do this check
+        if (!((PotentialNumber * minimumLSB) >> (64-Shift))) {continue;}
+
+        HasNumberBeenFound = IsMagic(PotentialNumber, BlockerMasks, AttackPerBlock, info);
+    }
+
+
+    free(BlockerMasks);
+    BlockerMasks = NULL;
+        
+    free(AttackPerBlock);
+    AttackPerBlock = NULL;
+
+    return PotentialNumber;
+
+}
+
 void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
     for (Square s = 0; s < SquareTotal; s++) {
 
         PieceInfo info; info.PieceType = PieceType; info.s = s;
-        BitBoard * BlockerMasks;
-        BitBoard * AttackPerBlock;
-
-        GetBlockerAndAttackMasks(&BlockerMasks, &AttackPerBlock, info);
-
-        LLU PotentialNumber = 0;
-        bool HasNumberBeenFound = false;
-
-        int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
-        BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
-
-        LLU minimumVal = 1llu < (63 - (Shift + log2(GetLSB(BaseMask))));
-
-        while (!HasNumberBeenFound) {
-
-            //We want a massive number with a low pop count, so we do this lol
-            PotentialNumber = RandomLLU() & RandomLLU() & RandomLLU();
-
-            //We also wanna make sure the only time our magic product equals 0 is
-            //when the blockermask is 0. So we do two checks:
-            if (PotentialNumber < minimumVal) {continue;}
-            if (GetPopCount(PotentialNumber & 0xFFFF000000000000) > 6) {continue;}
-
-            HasNumberBeenFound = IsMagic(PotentialNumber, BlockerMasks, AttackPerBlock, info);
-        }
-
-        MagicsBuff[s] = PotentialNumber;
-
-        free(BlockerMasks);
-        BlockerMasks = NULL;
         
-        free(AttackPerBlock);
-        AttackPerBlock = NULL;
+        LLU MagicNumber = GetMagicForSquare(info);
+        MagicsBuff[s] = MagicNumber;
 
     }
 
