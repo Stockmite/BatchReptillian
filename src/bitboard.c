@@ -996,6 +996,31 @@ void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
 }
 
+LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber) {
+
+    Piece PieceType = info.PieceType = PieceType; Square s = info.s;
+
+    int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+    int MaxBlockCount = (1 << Shift);
+        
+    LLU* KeyMapOnSquare = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
+    for (int i = 0; i < MaxBlockCount; i++) {KeyMapOnSquare[i] = NoSquares;}
+
+    BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
+
+    for (int blockind = 0; blockind < (MaxBlockCount); blockind++) {
+
+        BitBoard OccupancyMask = GetOccupancyMaskFromIndex(blockind, BaseMask);
+        BitBoard AttackMask = CalculateAim(s, OccupancyMask, PieceType);
+
+        int key = (MagicNumber * OccupancyMask) >> (64-Shift);
+        KeyMapOnSquare[key] = AttackMask;
+
+    }
+
+    return KeyMapOnSquare;
+}
+
 void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
     //Clearly more inefficient than building this functionality directly into the GenerateMagics
@@ -1003,25 +1028,9 @@ void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal]
 
     for (Square s = 0; s < SquareTotal; s++) {
 
-        int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
-        int MaxBlockCount = (1 << Shift);
-        
-        LLU* KeyMapOnSquare = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
-        for (int i = 0; i < MaxBlockCount; i++) {KeyMapOnSquare[i] = NoSquares;}
+        PieceInfo info; info.PieceType = PieceType; info.s = s;
 
-        BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
-
-        for (int blockind = 0; blockind < (MaxBlockCount); blockind++) {
-
-            BitBoard OccupancyMask = GetOccupancyMaskFromIndex(blockind, BaseMask);
-            BitBoard AttackMask = CalculateAim(s, OccupancyMask, PieceType);
-
-            int key = (MagicsBuff[s] * OccupancyMask) >> (64-Shift);
-            KeyMapOnSquare[key] = AttackMask;
-
-        }
-
-        KeyToMaskMap[s] = KeyMapOnSquare; KeyMapOnSquare = NULL;
+        KeyToMaskMap[s] = GetKeyPairForSquare(info, MagicsBuff[s]);
 
     }
 
