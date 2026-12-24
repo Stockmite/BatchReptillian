@@ -20,6 +20,11 @@
 } Board;
 #endif
 
+typedef struct {
+    Piece PieceType;
+    Square s;
+} PieceInfo;
+
 #ifndef MagicsData
     typedef struct {
 
@@ -35,6 +40,11 @@ extern void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[Squar
 extern BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask);
 extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
 extern BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType);
+
+extern LLU GetMagicForSquare(PieceInfo info);
+extern LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber);
+
+extern BitBoard RayAttack(Square location, BitBoard AllPieces, int Direction);
 
 extern BitBoard KingAttacks(Square KingSquare);
 extern BitBoard KnightAttacks(Square KnightSquare);

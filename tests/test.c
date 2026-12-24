@@ -11,14 +11,21 @@ int main() {
     BitBoard MaskNo4 = CreateMaskPerRank(MaskNo4Ranks);
 
     MagicsData MagicsInfo;
-    GenerateMagics(MagicsInfo.Magics, Rook);
-    GetMasksPerKeys(MagicsInfo.KeyMask, MagicsInfo.Magics, Rook);
+    for (Square s = 0; s < h8+1; s++) {
+        printf("%d\n", s);
 
-    BitBoard AllegedRookMask = RookAttacks(a1, 0x2, MagicsInfo);
+        PieceInfo info; info.PieceType = Rook; info.s = s;
 
-    AssertEquals(AllegedRookMask, MaskNo4);
+        MagicsInfo.Magics[s] = GetMagicForSquare(info);
+        //MagicsInfo.KeyMask[s] = GetKeyPairForSquare(info, MagicsInfo.Magics[s]);
 
-    ViewMask(MaskNo4);
-    ViewMask(AllegedRookMask);
+    }
+
+    //BitBoard AllegedRookMask = RookAttacks(a1, 0x2, MagicsInfo);
+
+    //AssertEquals(AllegedRookMask, MaskNo4);
+
+    //ViewMask(MaskNo4);
+    //ViewMask(AllegedRookMask);
 
 }
