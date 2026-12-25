@@ -26,6 +26,13 @@ typedef enum {Rook, Knight, Bishop, Queen, King, Pawn} Piece;
 
 #endif
 
+#ifndef EmptyBoard
+
+#define EmptyBoard 0ull
+#define NoSquares 0ull
+
+#endif
+
 extern BitBoard GetLSB(BitBoard BB);
 
 extern BitBoard RankLookup[RankCount];

@@ -1,5 +1,7 @@
 #include "bitboard.h"
 
+#include <math.h>
+
 #ifndef Board
     typedef struct {
     BitBoard Kings;
@@ -94,22 +96,91 @@ BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces) {
 
 }
 
-BitBoard GetAllAttacksForPiece(Side s, Board Position, Piece SpecificPiece) {
+BitBoard GetAttackFromPiece(Side s, BitBoard AllPieces, Piece SpecificPiece, BitBoard PieceLocation) {
 
-    BitBoard AllPieces = Position.White | Position.Black;
-
-
+    Square location = log2(PieceLocation);
 
     switch (SpecificPiece) {
 
-        
+        case Knight:
+            return KnightAttacks(location);
+            break;
+        case Pawn:
+            return PawnAttacks(location, s);
+            break;
+        case King:
+            return KingAttacks(location);
+            break;
+        case Bishop:
+            return BishopAttacks(location, AllPieces);
+            break;
+        case Rook:
+            return RookAttacks(location, AllPieces);
+            break;
+        case Queen:
+            return QueenAttacks(location, AllPieces);
+            break;
 
     }
 
 }
 
+BitBoard GetAllAttacksForPiece(Side s, Board Position, Piece SpecificPiece) {
+
+    BitBoard TotalAttackMask = NoSquares;
+
+    BitBoard AllPieces = Position.White | Position.Black;
+    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+
+    BitBoard ChosenPieces = EmptyBoard;
+
+    switch (SpecificPiece) {
+
+        case Knight:
+            ChosenPieces = Position.Knights & FriendlyPieces;
+            break;
+        case Pawn:
+            ChosenPieces = Position.Pawns & FriendlyPieces;
+            break;
+        case King:
+            ChosenPieces = Position.Kings & FriendlyPieces;
+            break;
+        case Bishop:
+            ChosenPieces = Position.Bishops & FriendlyPieces;
+            break;
+        case Rook:
+            ChosenPieces = Position.Rooks & FriendlyPieces;
+            break;
+        case Queen:
+            ChosenPieces = Position.Queens & FriendlyPieces;
+            break;
+
+    }
+
+    while (ChosenPieces) {
+
+        BitBoard PieceOnSquare = GetLSB(ChosenPieces);
+
+        TotalAttackMask |= GetAttackFromPiece(s, AllPieces, SpecificPiece, PieceOnSquare);
+
+        ChosenPieces ^= PieceOnSquare;
+
+    }
+
+    return TotalAttackMask;
+
+}
+
 BitBoard GetAllAttacks(Side s, Board Position) {
 
+    BitBoard AllAttacks = NoSquares;
 
+    for (Piece unit = Rook; unit < Pawn+1; unit++) {
+
+        AllAttacks |= GetAllAttacksForPiece(s, Position, unit);
+
+    }
+
+    return AllAttacks;
 
 }
