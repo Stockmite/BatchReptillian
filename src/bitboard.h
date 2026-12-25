@@ -26,6 +26,8 @@ typedef enum {Rook, Knight, Bishop, Queen, King, Pawn} Piece;
 
 #endif
 
+extern BitBoard GetLSB(BitBoard BB);
+
 extern BitBoard RankLookup[RankCount];
 extern BitBoard FileLookup[FileCount];
 

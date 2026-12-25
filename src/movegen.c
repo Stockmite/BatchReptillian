@@ -1,10 +1,22 @@
 #include <stdbool.h>
 
+#include <math.h>
+
 #include "pieces.h"
 #include "board.h"
 
 typedef short move;
 
+typedef move* moveList;
+
+#define NullMove 0
+
+#define MaxKnight 8
+#define MaxKing 8
+#define MaxPawn 4
+#define MaxRook 14
+#define MaxBishop 13
+#define MaxQueen 27
 typedef struct {
 
     Square Og;
@@ -43,5 +55,32 @@ moveInfo ExtractMoveInfo (move m) {
     info.SpecialMoveFlag = (m & 1) ? true : false;
 
     return info;
+
+}
+
+//I'm not sure if there's more benefit to writing a function that generates moves for all knights
+//in the position or just one
+moveList KnightMoves(Square KnightSquare, Board Position, Side White) {
+
+    move CandidateMoves[MaxKnight] = {NullMove};
+
+    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
+
+    BitBoard KnightMask = KnightAttacks(KnightSquare) | FriendlyPieces;
+
+    for (int ind = 0; KnightMask; ind++) {
+
+        BitBoard DestSquare = GetLSB(KnightMask);
+        
+        moveInfo info;
+
+        info.Og = KnightSquare; info.Dest = log2(DestSquare);
+
+        info.Promotion = 0; info.SpecialMoveFlag = false;
+
+        CandidateMoves[ind] = GenerateMove(info); KnightMask ^= DestSquare;
+
+
+    }
 
 }
