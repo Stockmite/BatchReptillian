@@ -30,3 +30,18 @@ move GenerateMove(moveInfo info) {
     return NewMove;
 
 }
+
+moveInfo ExtractMoveInfo (move m) {
+
+    moveInfo info;
+
+    info.Og = ((m & 0xFC00) >> 10);
+    info.Dest = ((m & 0x3F0) >> 5);
+
+    info.Promotion = ((m & 0xC) >> 2);
+
+    info.SpecialMoveFlag = (m & 1) ? true : false;
+
+    return info;
+
+}
