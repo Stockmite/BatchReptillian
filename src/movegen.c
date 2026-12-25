@@ -103,4 +103,34 @@ moveList RookMoves(Square RookSquare, Board Position, Side White) {
 
     GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
 
+    return CandidateMoves;
+
+}
+
+moveList BishopMoves(Square BishopSquare, Board Position, Side White) {
+
+    move CandidateMoves[MaxBishop] = {NullMove};
+
+    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
+
+    BitBoard BishopMask = BishopAttacks(BishopSquare, Position.White | Position.Black) | FriendlyPieces;
+
+    GetMovesFromMask(CandidateMoves, BishopSquare, BishopMask);
+
+    return CandidateMoves;
+
+}
+
+moveList QueenMoves(Square QueenSquare, Board Position, Side White) {
+
+    move CandidateMoves[MaxQueen] = {NullMove};
+
+    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
+
+    BitBoard QueenMask = BishopAttacks(QueenSquare, Position.White | Position.Black) | FriendlyPieces;
+
+    GetMovesFromMask(CandidateMoves, QueenSquare, QueenMask);
+
+    return CandidateMoves;
+
 }
