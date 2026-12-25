@@ -3,7 +3,7 @@ typedef unsigned short int Square;
 typedef unsigned long long LLU;
 
 typedef enum {Black,White} Side;
-typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
+typedef enum {Rook, Knight, Bishop, Queen, King, Pawn} Piece;
 
 #ifndef N
 

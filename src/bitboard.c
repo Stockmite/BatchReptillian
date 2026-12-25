@@ -8,7 +8,7 @@ typedef BitBoard* BBlist;
 typedef unsigned long long LLU;
 typedef unsigned short int Square;
 
-typedef enum {Pawn, Rook, Knight, Bishop, Queen, King} Piece;
+typedef enum {Rook, Knight, Bishop, Queen, King, Pawn} Piece;
 typedef struct {
     BitBoard Kings;
     BitBoard Queens;
