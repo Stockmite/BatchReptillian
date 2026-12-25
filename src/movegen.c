@@ -13,10 +13,13 @@ typedef move* moveList;
 
 #define MaxKnight 8
 #define MaxKing 8
-#define MaxPawn 4
+#define MaxPawn 12
 #define MaxRook 14
 #define MaxBishop 13
 #define MaxQueen 27
+
+#define Rank7 6
+#define Rank2 1
 typedef struct {
 
     Square Og;
@@ -79,58 +82,64 @@ void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
 
 //I'm not sure if there's more benefit to writing a function that generates moves for all knights
 //in the position or just one
-moveList KnightMoves(Square KnightSquare, Board Position, Side White) {
+void KnightMoves(Square KnightSquare, Board Position, Side s, move CandidateMoves[MaxKnight]) {
 
-    move CandidateMoves[MaxKnight] = {NullMove};
+    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
 
-    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
-
-    BitBoard KnightMask = KnightAttacks(KnightSquare) | FriendlyPieces;
+    BitBoard KnightMask = KnightAttacks(KnightSquare) & ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, KnightSquare, KnightMask);
 
-    return CandidateMoves;
-
 }
 
-moveList RookMoves(Square RookSquare, Board Position, Side White) {
+void RookMoves(Square RookSquare, Board Position, Side s, move CandidateMoves[MaxRook]) {
 
-    move CandidateMoves[MaxRook] = {NullMove};
+    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
 
-    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
-
-    BitBoard RookMask = RookAttacks(RookSquare, Position.White | Position.Black) | FriendlyPieces;
+    BitBoard RookMask = RookAttacks(RookSquare, Position.White | Position.Black) &  ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
 
-    return CandidateMoves;
-
 }
 
-moveList BishopMoves(Square BishopSquare, Board Position, Side White) {
+void BishopMoves(Square BishopSquare, Board Position, Side s, move CandidateMoves[MaxBishop]) {
 
-    move CandidateMoves[MaxBishop] = {NullMove};
+    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
 
-    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
-
-    BitBoard BishopMask = BishopAttacks(BishopSquare, Position.White | Position.Black) | FriendlyPieces;
+    BitBoard BishopMask = BishopAttacks(BishopSquare, Position.White | Position.Black) &  ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, BishopSquare, BishopMask);
 
-    return CandidateMoves;
-
 }
 
-moveList QueenMoves(Square QueenSquare, Board Position, Side White) {
+void QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[MaxQueen]) {
 
-    move CandidateMoves[MaxQueen] = {NullMove};
+    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
 
-    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
-
-    BitBoard QueenMask = BishopAttacks(QueenSquare, Position.White | Position.Black) | FriendlyPieces;
+    BitBoard QueenMask = BishopAttacks(QueenSquare, Position.White | Position.Black) & ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, QueenSquare, QueenMask);
 
-    return CandidateMoves;
+}
+
+void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[MaxPawn]) {
+
+    unsigned short RelativeUp = (s == White) ? N : S;
+    BitBoard OppPieces = (s == White) ? Position.Black : Position.White;
+
+    BitBoard Limit = SquareBB(PawnSquare + 2*(RelativeUp));
+    BitBoard PawnSightline = RayAttack(PawnSquare, Position.White | Position.Black | Limit, RelativeUp);
+
+    BitBoard GeneralPawnMask = (PawnAttacks(PawnSquare, s) & OppPieces) | PawnSightline;
+
+}
+
+void KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[MaxKing]) {
+
+    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+
+    BitBoard KingMask = KingAttacks(KingSquare, Position.White | Position.Black) & ~FriendlyPieces;
+
+    GetMovesFromMask(CandidateMoves, KingSquare, KingMask);
 
 }

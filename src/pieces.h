@@ -51,3 +51,5 @@ extern BitBoard PawnAttacks(Square PawnSquare, Side PawnSide);
 extern BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces);
 extern BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces);
 extern BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces);
+
+short GetSquareRank(Square s) {return (s-GetSquareFile(s))/8;}

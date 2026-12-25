@@ -93,3 +93,23 @@ BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces) {
     return RookAttacks(QueenSquare, AllPieces) | BishopAttacks(QueenSquare, AllPieces);
 
 }
+
+BitBoard GetAllAttacksForPiece(Side s, Board Position, Piece SpecificPiece) {
+
+    BitBoard AllPieces = Position.White | Position.Black;
+
+
+
+    switch (SpecificPiece) {
+
+        
+
+    }
+
+}
+
+BitBoard GetAllAttacks(Side s, Board Position) {
+
+
+
+}
