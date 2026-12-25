@@ -58,6 +58,25 @@ moveInfo ExtractMoveInfo (move m) {
 
 }
 
+void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
+
+    for (int ind = 0; Mask; ind++) {
+
+        BitBoard DestSquare = GetLSB(Mask);
+        
+        moveInfo info;
+
+        info.Og = PieceSquare; info.Dest = log2(DestSquare);
+
+        info.Promotion = 0; info.SpecialMoveFlag = false;
+
+        MoveBuff[ind] = GenerateMove(info); Mask ^= DestSquare;
+
+
+    }
+
+}
+
 //I'm not sure if there's more benefit to writing a function that generates moves for all knights
 //in the position or just one
 moveList KnightMoves(Square KnightSquare, Board Position, Side White) {
@@ -68,19 +87,20 @@ moveList KnightMoves(Square KnightSquare, Board Position, Side White) {
 
     BitBoard KnightMask = KnightAttacks(KnightSquare) | FriendlyPieces;
 
-    for (int ind = 0; KnightMask; ind++) {
+    GetMovesFromMask(CandidateMoves, KnightSquare, KnightMask);
 
-        BitBoard DestSquare = GetLSB(KnightMask);
-        
-        moveInfo info;
+    return CandidateMoves;
 
-        info.Og = KnightSquare; info.Dest = log2(DestSquare);
+}
 
-        info.Promotion = 0; info.SpecialMoveFlag = false;
+moveList RookMoves(Square RookSquare, Board Position, Side White) {
 
-        CandidateMoves[ind] = GenerateMove(info); KnightMask ^= DestSquare;
+    move CandidateMoves[MaxRook] = {NullMove};
 
+    BitBoard FriendlyPieces = (White) ? Position.White : Position.Black;
 
-    }
+    BitBoard RookMask = RookAttacks(RookSquare, Position.White | Position.Black) | FriendlyPieces;
+
+    GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
 
 }
