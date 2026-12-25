@@ -42,3 +42,5 @@ extern BitBoard IsValidDestination(Square Dest, Square Origin);
 extern short GetSquareFile(Square s);
 
 extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
+
+extern BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType);

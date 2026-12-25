@@ -39,7 +39,6 @@ extern void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[Squar
 
 extern BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask);
 extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
-extern BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType);
 
 extern LLU GetMagicForSquare(PieceInfo info);
 extern LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber);

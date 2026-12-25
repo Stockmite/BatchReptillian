@@ -14,7 +14,7 @@ int main() {
     for (Square s = 0; s < h8+1; s++) {
         printf("%d\n", s);
 
-        PieceInfo info; info.PieceType = Rook; info.s = s;
+        PieceInfo info; info.PieceType = Bishop; info.s = s;
 
         MagicsInfo.Magics[s] = GetMagicForSquare(info);
         //MagicsInfo.KeyMask[s] = GetKeyPairForSquare(info, MagicsInfo.Magics[s]);

@@ -1494,6 +1494,7 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
         {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
 
         else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {
+            
             free(KeyToMaskMap);
             KeyToMaskMap = NULL;
 

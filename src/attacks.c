@@ -76,26 +76,20 @@ BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
 }
 
-BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces, MagicsData RMagicsData) {
+BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces) {
 
-    BitBoard BlockerMask = GetOccupancyMask(RookSquare, AllPieces, Rook);
-    int key = (BlockerMask * RMagicsData.Magics[RookSquare]) >> (64-RookShifts[RookSquare]);
-
-    return RMagicsData.KeyMask[RookSquare][key];
+    return CalculateAim(RookSquare, AllPieces, Rook);
 
 }
 
-BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces, MagicsData BMagicsData) {
+BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces) {
 
-    BitBoard BlockerMask = GetOccupancyMask(BishopSquare, AllPieces, Bishop);
-    int key = (BlockerMask * BMagicsData.Magics[BishopSquare]) >> (64-BishopShifts[BishopSquare]);
-
-    return BMagicsData.KeyMask[BishopSquare][key];
+    return CalculateAim(BishopSquare, AllPieces, Bishop);
 
 }
 
-BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces, MagicsData RMagicsData, MagicsData BMagicsData) {
+BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces) {
 
-    return RookAttacks(QueenSquare, AllPieces, RMagicsData) | BishopAttacks(QueenSquare, AllPieces, BMagicsData);
+    return RookAttacks(QueenSquare, AllPieces) | BishopAttacks(QueenSquare, AllPieces);
 
 }
