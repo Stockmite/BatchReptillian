@@ -10,13 +10,15 @@ typedef struct {
     Square Og;
     Square Dest;
 
-    bool IsEnPassant;
-    bool IsCastle;
-
 } moveInfo;
 
 move GenerateMove(moveInfo info) {
 
+    move NewMove = 0;
 
+    NewMove |= (info.Og << 10);
+    NewMove |= (info.Dest << 5);
+
+    return NewMove;
 
 }
