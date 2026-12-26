@@ -84,7 +84,7 @@ void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
 //in the position or just one
 void KnightMoves(Square KnightSquare, Board Position, Side s, move CandidateMoves[MaxKnight]) {
 
-    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+    BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard KnightMask = KnightAttacks(KnightSquare) & ~FriendlyPieces;
 
@@ -94,9 +94,10 @@ void KnightMoves(Square KnightSquare, Board Position, Side s, move CandidateMove
 
 void RookMoves(Square RookSquare, Board Position, Side s, move CandidateMoves[MaxRook]) {
 
-    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+    BitBoard FriendlyPieces = Position.Sides[s];
 
-    BitBoard RookMask = RookAttacks(RookSquare, Position.White | Position.Black) &  ~FriendlyPieces;
+    BitBoard RookMask = RookAttacks(RookSquare, GetAllPieces(Position));
+    RookMask &= ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
 
@@ -104,9 +105,10 @@ void RookMoves(Square RookSquare, Board Position, Side s, move CandidateMoves[Ma
 
 void BishopMoves(Square BishopSquare, Board Position, Side s, move CandidateMoves[MaxBishop]) {
 
-    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+    BitBoard FriendlyPieces = Position.Sides[s];
 
-    BitBoard BishopMask = BishopAttacks(BishopSquare, Position.White | Position.Black) &  ~FriendlyPieces;
+    BitBoard BishopMask = BishopAttacks(BishopSquare, GetAllPieces(Position));
+    BishopMask &= ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, BishopSquare, BishopMask);
 
@@ -114,9 +116,10 @@ void BishopMoves(Square BishopSquare, Board Position, Side s, move CandidateMove
 
 void QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[MaxQueen]) {
 
-    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+    BitBoard FriendlyPieces = Position.Sides[s];
 
-    BitBoard QueenMask = BishopAttacks(QueenSquare, Position.White | Position.Black) & ~FriendlyPieces;
+    BitBoard QueenMask = BishopAttacks(QueenSquare, GetAllPieces(Position));
+    QueenMask &= ~FriendlyPieces;
 
     GetMovesFromMask(CandidateMoves, QueenSquare, QueenMask);
 
@@ -124,21 +127,34 @@ void QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[
 
 void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[MaxPawn]) {
 
+    //I cannot come up with anything better than this in less than 2 hours T-T
+
     unsigned short RelativeUp = (s == White) ? N : S;
-    BitBoard OppPieces = (s == White) ? Position.Black : Position.White;
+    int pawnshift = (s == White) ? 0 : 8;
 
-    BitBoard Limit = SquareBB(PawnSquare + 2*(RelativeUp));
-    BitBoard PawnSightline = RayAttack(PawnSquare, Position.White | Position.Black | Limit, RelativeUp);
+    BitBoard OppPieces = Position.Sides[s];
 
-    BitBoard GeneralPawnMask = (PawnAttacks(PawnSquare, s) & OppPieces) | PawnSightline;
+    BitBoard Blockers = GetAllPieces(Position);
+    BitBoard PawnSightline = NoSquares;
+
+    short pawnf = GetSquareFile(PawnSquare);
+
+    if ((1 << pawnf) & (Position.UnmovedPawns >> pawnshift)) {
+        PawnSightline = RayAttack(PawnSquare, Blockers, RelativeUp);
+    } else {PawnSightline = RayAttack(PawnSquare, Blockers | SquareBB(PawnSquare+RelativeUp), RelativeUp);}
+
+    BitBoard GeneralPawnMask = (PawnAttacks(PawnSquare, s) & OppPieces) | (PawnSightline & ~GetAllPieces(Position));
 
 }
 
 void KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[MaxKing]) {
 
-    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+    BitBoard FriendlyPieces = Position.Sides[s];
 
-    BitBoard KingMask = KingAttacks(KingSquare, Position.White | Position.Black) & ~FriendlyPieces;
+    BitBoard KingMask = KingAttacks(KingSquare, GetAllPieces(Position));
+
+    KingMask &= ~FriendlyPieces;
+    KingMask &= ~GetAllAttacks(s, Position);
 
     GetMovesFromMask(CandidateMoves, KingSquare, KingMask);
 

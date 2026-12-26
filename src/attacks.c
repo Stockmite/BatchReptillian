@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#define SideCount 2
+
 #ifndef Board
     typedef struct {
     BitBoard Kings;
@@ -11,8 +13,7 @@
     BitBoard Rooks;
     BitBoard Pawns;
 
-    BitBoard White;
-    BitBoard Black;
+    BitBoard Sides[SideCount];
 
     unsigned char CastlingRights;
     
@@ -129,8 +130,8 @@ BitBoard GetAllAttacksForPiece(Side s, Board Position, Piece SpecificPiece) {
 
     BitBoard TotalAttackMask = NoSquares;
 
-    BitBoard AllPieces = Position.White | Position.Black;
-    BitBoard FriendlyPieces = (s == White) ? Position.White : Position.Black;
+    BitBoard AllPieces = Position.Sides[White] | Position.Sides[Black];
+    BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard ChosenPieces = EmptyBoard;
 

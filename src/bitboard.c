@@ -9,6 +9,8 @@ typedef unsigned long long LLU;
 typedef unsigned short int Square;
 
 typedef enum {Rook, Knight, Bishop, Queen, King, Pawn} Piece;
+
+#define SideCount 2
 typedef struct {
     BitBoard Kings;
     BitBoard Queens;
@@ -17,10 +19,11 @@ typedef struct {
     BitBoard Rooks;
     BitBoard Pawns;
 
-    BitBoard White;
-    BitBoard Black;
+    BitBoard Sides[SideCount];
 
     unsigned char CastlingRights;
+
+    short UnmovedPawns;
     BitBoard PreviousPawnPlacement;
 
 } Board;

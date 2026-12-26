@@ -1,6 +1,8 @@
 #include "bitboard.h"
 
-#ifndef Board
+#ifndef SideCount
+
+    #define SideCount 2
     typedef struct {
     BitBoard Kings;
     BitBoard Queens;
@@ -9,12 +11,11 @@
     BitBoard Rooks;
     BitBoard Pawns;
 
-    BitBoard White;
-    BitBoard Black;
+    BitBoard Sides[SideCount];
 
     unsigned char CastlingRights;
     
-    int UnmovedPawns;
+    short UnmovedPawns;
     BitBoard PreviousPawnPlacement;
 
 } Board;
@@ -52,4 +53,8 @@ extern BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces);
 extern BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces);
 extern BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces);
 
+extern BitBoard GetAllAttacks(Side s, Board Position);
+
 short GetSquareRank(Square s) {return (s-GetSquareFile(s))/8;}
+
+BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
