@@ -3,7 +3,7 @@ typedef unsigned short int Square;
 typedef unsigned long long LLU;
 
 typedef enum {Black,White} Side;
-typedef enum {Rook, Knight, Bishop, Queen, King, Pawn} Piece;
+typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 
 #ifndef N
 
@@ -44,6 +44,7 @@ extern BitBoard AntiDLookup[SquareTotal];
 extern int RookShifts[SquareTotal];
 extern int BishopShifts[SquareTotal];
 
+extern int GetPopCount(BitBoard BB);
 extern BitBoard SquareBB(Square s);
 
 extern BitBoard IsValidDestination(Square Dest, Square Origin);

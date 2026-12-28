@@ -58,19 +58,29 @@ moveInfo ExtractMoveInfo (move m) {
 
 }
 
+move RegisterMoveInfo(Square PieceSquare, Square Dest, Piece Promotion) {
+
+    moveInfo info;
+
+    info.Og = PieceSquare; info.Dest = Dest;
+
+    info.Promotion = Promotion;
+    
+    info.SpecialMoveFlag = (Promotion == Citizen) ? false : true;
+
+    return GenerateMove(info);
+
+}
+
 void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
 
     for (int ind = 0; Mask; ind++) {
 
         BitBoard DestSquare = GetLSB(Mask);
-        
-        moveInfo info;
 
-        info.Og = PieceSquare; info.Dest = log2(DestSquare);
+        short DestVal = log2(DestSquare);
 
-        info.Promotion = 0; info.SpecialMoveFlag = false;
-
-        MoveBuff[ind] = GenerateMove(info); Mask ^= DestSquare;
+        MoveBuff[ind] = RegisterMoveInfo(PieceSquare, DestVal, Citizen); Mask ^= DestSquare;
 
 
     }
@@ -83,15 +93,11 @@ void GetPromotions(moveList* MoveBuff, Square PawnSquare, BitBoard Mask) {
 
         BitBoard DestSquare = GetLSB(Mask);
 
+        Square Dest = log2(DestSquare);
+
         for (Piece Promotion = Rook; Promotion < Queen+1; Promotion++) {
-        
-            moveInfo info;
 
-            info.Og = PawnSquare; info.Dest = log2(DestSquare);
-
-            info.Promotion = Promotion; info.SpecialMoveFlag = true;
-
-            MoveBuff[ind] = GenerateMove(info);
+            MoveBuff[ind] = RegisterMoveInfo(PawnSquare, Dest, Promotion);
 
         }
 
@@ -154,6 +160,24 @@ void QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[
 
 }
 
+void RegisterEnPassant(Square PawnSquare, Board Position, Side s, move* EnPassant, short file) {
+
+    short pfile = GetSquareFile(PawnSquare);
+
+    BitBoard OppPawns = (Position.Pawns) & Position.Sides[1 - s];
+    unsigned short RelativeUp = (N + ((1-s)*(2*S)));
+
+    BitBoard EnPassantCheck = (s) ? (OppPawns << 8) : (OppPawns >> 8);
+    
+    EnPassantCheck &= Position.PreviousPawnPlacement;
+    EnPassantCheck &= FileLookup[file];
+
+    move PotentialEnPassant = RegisterMoveInfo(PawnSquare, PawnSquare+(file-pfile)+RelativeUp, Citizen);
+
+    *EnPassant = (EnPassantCheck) ? PotentialEnPassant : NullMove;
+
+}
+
 void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[MaxPawn]) {
 
     unsigned short RelativeUp = (N + ((1-s)*(2*S)));
@@ -174,19 +198,30 @@ void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[Ma
     if (GetSquareRank(PawnSquare) != finalrank) {GetMovesFromMask(CandidateMoves, PawnSquare, GeneralPawnMask);}
     else {GetPromotions(CandidateMoves, PawnSquare, GeneralPawnMask);}
 
+    RegisterEnPassant(PawnSquare, Position, s, CandidateMoves+2, GetSquareFile(PawnSquare)+1);
+    RegisterEnPassant(PawnSquare, Position, s, CandidateMoves+2, GetSquareFile(PawnSquare)-1);
+
 }
 
-void RegisterEnPassant(Square PawnSquare, Board Position, Side s, move* EnPassant, short file) {
+void RegisterCastling(Square KingSquare, Board Position, Side s, move* CastlingMoves) {
 
-    BitBoard OppPawns = (Position.Pawns) & Position.Sides[1 - s];
-    unsigned short RelativeUp = (N + ((1-s)*(2*S)));
+    char RelevantHistory = (s) ? Position.CastlingRights >> 4 : Position.CastlingRights & 0xF;
 
-    BitBoard EnPassantCheck = (s) ? (OppPawns << 8) : (OppPawns >> 8);
+    BitBoard KingSide = RayAttack(KingSquare, EmptyBoard, E);
+    BitBoard QueenSide = RayAttack(KingSquare, EmptyBoard, W);
     
-    EnPassantCheck &= Position.PreviousPawnPlacement;
-    EnPassantCheck &= FileLookup[file];
+    BitBoard AllAttacks = GetAllAttacks((1-s), Position);
+    BitBoard AllPieces = GetAllPieces(Position);
 
-    *EnPassant = (EnPassantCheck) ? SquareBB(PawnSquare+RelativeUp) : NoSquares;
+    if (RelevantHistory & 2) {
+
+        if (!(AllAttacks & KingSide & AllPieces)) {
+            CastlingMoves[0] = RegisterMoveInfo(KingSquare, KingSquare+(2*E), Citizen);
+        }
+        if (!(AllAttacks & QueenSide & AllPieces)) {
+            CastlingMoves[1] = RegisterMoveInfo(KingSquare, KingSquare+(2*W), Citizen);
+        }
+    }
 
 }
 
@@ -200,5 +235,6 @@ void KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[Ma
     KingMask &= ~GetAllAttacks(s, Position);
 
     GetMovesFromMask(CandidateMoves, KingSquare, KingMask);
+    RegisterCastling(KingSquare, Position, s, CandidateMoves+6);
 
 }
