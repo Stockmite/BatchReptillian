@@ -116,3 +116,16 @@ BitBoard CreateMaskPerRank(BitBoard Ranks[RankCount]) {
 #define f8 61
 #define g8 62
 #define h8 63
+
+#ifndef Rank8
+
+#define Rank8 0xFF00000000000000ull
+#define Rank1 0xFFull
+
+#define hFile 0x8080808080808080ull
+#define aFile 0x101010101010101ull
+
+#endif
+
+#define Rank6 0xFF0000000000ull
+#define Rank3 0xFF0000ull

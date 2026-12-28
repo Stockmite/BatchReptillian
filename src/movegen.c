@@ -17,9 +17,6 @@ typedef move* moveList;
 #define MaxRook 14
 #define MaxBishop 13
 #define MaxQueen 27
-
-#define Rank7 6
-#define Rank2 1
 typedef struct {
 
     Square Og;
@@ -80,6 +77,38 @@ void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
 
 }
 
+void GetPromotions(moveList* MoveBuff, Square PawnSquare, BitBoard Mask) {
+
+    for (int ind = 0; Mask; ind++) {
+
+        BitBoard DestSquare = GetLSB(Mask);
+
+        for (Piece Promotion = Rook; Promotion < Queen+1; Promotion++) {
+        
+            moveInfo info;
+
+            info.Og = PawnSquare; info.Dest = log2(DestSquare);
+
+            info.Promotion = Promotion; info.SpecialMoveFlag = true;
+
+            MoveBuff[ind] = GenerateMove(info);
+
+        }
+
+         Mask ^= DestSquare;
+
+    }
+
+}
+
+bool HasPawnMoved(short pawnf, Side s, Board Position) {
+
+    int pawnshift = 8 * (1 - s);
+
+    return (bool)((1 << pawnf) & (Position.UnmovedPawns >> pawnshift));
+
+}
+
 //I'm not sure if there's more benefit to writing a function that generates moves for all knights
 //in the position or just one
 void KnightMoves(Square KnightSquare, Board Position, Side s, move CandidateMoves[MaxKnight]) {
@@ -127,23 +156,37 @@ void QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[
 
 void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[MaxPawn]) {
 
-    //I cannot come up with anything better than this in less than 2 hours T-T
+    unsigned short RelativeUp = (N + ((1-s)*(2*S)));
 
-    unsigned short RelativeUp = (s == White) ? N : S;
-    int pawnshift = (s == White) ? 0 : 8;
+    int finalrank = 1 + (5 * s);
 
     BitBoard OppPieces = Position.Sides[s];
 
     BitBoard Blockers = GetAllPieces(Position);
     BitBoard PawnSightline = NoSquares;
 
-    short pawnf = GetSquareFile(PawnSquare);
-
-    if ((1 << pawnf) & (Position.UnmovedPawns >> pawnshift)) {
-        PawnSightline = RayAttack(PawnSquare, Blockers, RelativeUp);
+    if (HasPawnMoved(GetSquareFile(PawnSquare), s, Position)) {
+        PawnSightline = RayAttack(PawnSquare, Blockers | SquareBB(PawnSquare+(2*RelativeUp)), RelativeUp);
     } else {PawnSightline = RayAttack(PawnSquare, Blockers | SquareBB(PawnSquare+RelativeUp), RelativeUp);}
 
     BitBoard GeneralPawnMask = (PawnAttacks(PawnSquare, s) & OppPieces) | (PawnSightline & ~GetAllPieces(Position));
+
+    if (GetSquareRank(PawnSquare) != finalrank) {GetMovesFromMask(CandidateMoves, PawnSquare, GeneralPawnMask);}
+    else {GetPromotions(CandidateMoves, PawnSquare, GeneralPawnMask);}
+
+}
+
+void RegisterEnPassant(Square PawnSquare, Board Position, Side s, move* EnPassant, short file) {
+
+    BitBoard OppPawns = (Position.Pawns) & Position.Sides[1 - s];
+    unsigned short RelativeUp = (N + ((1-s)*(2*S)));
+
+    BitBoard EnPassantCheck = (s) ? (OppPawns << 8) : (OppPawns >> 8);
+    
+    EnPassantCheck &= Position.PreviousPawnPlacement;
+    EnPassantCheck &= FileLookup[file];
+
+    *EnPassant = (EnPassantCheck) ? SquareBB(PawnSquare+RelativeUp) : NoSquares;
 
 }
 
