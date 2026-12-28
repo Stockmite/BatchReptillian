@@ -5,15 +5,11 @@
 #include <stdbool.h>
 
 #define SideCount 2
+#define PieceTypeCount 6
 
 #ifndef Board
     typedef struct {
-    BitBoard Kings;
-    BitBoard Queens;
-    BitBoard Knights;
-    BitBoard Bishops;
-    BitBoard Rooks;
-    BitBoard Pawns;
+    BitBoard PieceBitBoards[PieceTypeCount];
 
     BitBoard Sides[SideCount];
 
@@ -139,30 +135,7 @@ BitBoard GetAllAttacksForPiece(Side s, Board Position, Piece SpecificPiece) {
     BitBoard AllPieces = Position.Sides[White] | Position.Sides[Black];
     BitBoard FriendlyPieces = Position.Sides[s];
 
-    BitBoard ChosenPieces = EmptyBoard;
-
-    switch (SpecificPiece) {
-
-        case Knight:
-            ChosenPieces = Position.Knights & FriendlyPieces;
-            break;
-        case Pawn:
-            ChosenPieces = Position.Pawns & FriendlyPieces;
-            break;
-        case King:
-            ChosenPieces = Position.Kings & FriendlyPieces;
-            break;
-        case Bishop:
-            ChosenPieces = Position.Bishops & FriendlyPieces;
-            break;
-        case Rook:
-            ChosenPieces = Position.Rooks & FriendlyPieces;
-            break;
-        case Queen:
-            ChosenPieces = Position.Queens & FriendlyPieces;
-            break;
-
-    }
+    BitBoard ChosenPieces = Position.PieceBitBoards[SpecificPiece] & FriendlyPieces;
 
     while (ChosenPieces) {
 
@@ -194,7 +167,7 @@ BitBoard GetAllAttacks(Side s, Board Position) {
 
 BitBoard IsInCheck(Side s, Board Position) {
 
-    Square KingSquare = log2(Position.Sides[s] & Position.Kings);
+    Square KingSquare = log2(Position.Sides[s] & Position.PieceBitBoards[King]);
     BitBoard AllPieces = GetAllPieces(Position);
     BitBoard OppPieces = Position.Sides[1-s];
 
@@ -204,11 +177,11 @@ BitBoard IsInCheck(Side s, Board Position) {
     BitBoard PawnAim = PawnAttacks(KingSquare, s);
     BitBoard QueenAim = RookAim | BishopAim;
 
-    KnightAim &= (Position.Knights & OppPieces);
-    RookAim &= (Position.Rooks & OppPieces);
-    BishopAim &= (Position.Bishops & OppPieces);
-    PawnAim &= (Position.Pawns & OppPieces);
-    QueenAim &= (Position.Queens & OppPieces);
+    KnightAim &= (Position.PieceBitBoards[Knight] & OppPieces);
+    RookAim &= (Position.PieceBitBoards[Rook] & OppPieces);
+    BishopAim &= (Position.PieceBitBoards[Bishop] & OppPieces);
+    PawnAim &= (Position.PieceBitBoards[Pawn] & OppPieces);
+    QueenAim &= (Position.PieceBitBoards[Queen] & OppPieces);
 
     return (KnightAim || RookAim || BishopAim || PawnAim || QueenAim);
 

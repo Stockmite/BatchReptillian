@@ -4,6 +4,7 @@
 
 #include "pieces.h"
 #include "board.h"
+#include "misc.h"
 
 typedef short move;
 
@@ -27,15 +28,6 @@ typedef struct {
     bool SpecialMoveFlag;
 
 } moveInfo;
-
-struct mNode {
-
-    move m;
-    struct mNode* ptr;
-
-};
-
-typedef struct mNode moveNode;
 
 move GenerateMove(moveInfo info) {
 
@@ -87,7 +79,7 @@ BitBoard FilterIllegalAttacks(BitBoard AttackMask, Square location, Board Positi
     BitBoard ValidSquares = ~NoSquares;
     BitBoard PieceBB = SquareBB(location);
 
-    Square KingSquare = log2(Position.Sides[s] & Position.Kings);
+    Square KingSquare = log2(Position.Sides[s] & Position.PieceBitBoards[King]);
 
     Position.Sides[s] &= ~PieceBB;
     BitBoard Attackers = IsInCheck(s, Position);
@@ -105,18 +97,26 @@ BitBoard FilterIllegalAttacks(BitBoard AttackMask, Square location, Board Positi
 
 }
 
-void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
+moveNode GetMovesFromMask(Square PieceSquare, BitBoard Mask) {
 
-    for (int ind = 0; Mask; ind++) {
+    moveNode StartingNode;
+    pMoveNode CurNodePtr = &StartingNode;
+
+    while (Mask) {
 
         BitBoard DestSquare = GetLSB(Mask);
 
         short DestVal = log2(DestSquare);
 
-        MoveBuff[ind] = RegisterMoveInfo(PieceSquare, DestVal, Citizen); Mask ^= DestSquare;
+        CurNodePtr->m = RegisterMoveInfo(PieceSquare, DestVal, Citizen); Mask ^= DestSquare;
+        
+        moveNode NewNode = GenerateNewNode();
 
+        CurNodePtr->ptr = &NewNode;
 
     }
+
+    return StartingNode;
 
 }
 
@@ -150,46 +150,46 @@ bool HasPawnMoved(short pawnf, Side s, Board Position) {
 
 //I'm not sure if there's more benefit to writing a function that generates moves for all knights
 //in the position or just one
-void KnightMoves(Square KnightSquare, Board Position, Side s, move CandidateMoves[MaxKnight]) {
+moveNode KnightMoves(Square KnightSquare, Board Position, Side s) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard KnightMask = KnightAttacks(KnightSquare) & ~FriendlyPieces;
 
-    GetMovesFromMask(CandidateMoves, KnightSquare, KnightMask);
+    moveNode FirstKnightNode = GetMovesFromMask(KnightSquare, KnightMask);
 
 }
 
-void RookMoves(Square RookSquare, Board Position, Side s, move CandidateMoves[MaxRook]) {
+moveNode RookMoves(Square RookSquare, Board Position, Side s, move CandidateMoves[MaxRook]) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard RookMask = RookAttacks(RookSquare, GetAllPieces(Position));
     RookMask &= ~FriendlyPieces;
 
-    GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
+    moveNode FirstRookNode = GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
 
 }
 
-void BishopMoves(Square BishopSquare, Board Position, Side s, move CandidateMoves[MaxBishop]) {
+moveNode BishopMoves(Square BishopSquare, Board Position, Side s, move CandidateMoves[MaxBishop]) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard BishopMask = BishopAttacks(BishopSquare, GetAllPieces(Position));
     BishopMask &= ~FriendlyPieces;
 
-    GetMovesFromMask(CandidateMoves, BishopSquare, BishopMask);
+    moveNode FirstKnightNode = GetMovesFromMask(CandidateMoves, BishopSquare, BishopMask);
 
 }
 
-void QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[MaxQueen]) {
+moveNode QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[MaxQueen]) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard QueenMask = BishopAttacks(QueenSquare, GetAllPieces(Position));
     QueenMask &= ~FriendlyPieces;
 
-    GetMovesFromMask(CandidateMoves, QueenSquare, QueenMask);
+    moveNode FirstKnightNode = GetMovesFromMask(CandidateMoves, QueenSquare, QueenMask);
 
 }
 
@@ -197,7 +197,7 @@ void RegisterEnPassant(Square PawnSquare, Board Position, Side s, move* EnPassan
 
     short pfile = GetSquareFile(PawnSquare);
 
-    BitBoard OppPawns = (Position.Pawns) & Position.Sides[1 - s];
+    BitBoard OppPawns = (Position.PieceBitBoards[Pawn]) & Position.Sides[1 - s];
     unsigned short RelativeUp = (N + ((1-s)*(2*S)));
 
     BitBoard EnPassantCheck = (s) ? (OppPawns << 8) : (OppPawns >> 8);

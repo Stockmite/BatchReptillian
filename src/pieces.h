@@ -3,15 +3,11 @@
 #ifndef SideCount
 
     #define SideCount 2
+    #define PieceTypeCount 6
     typedef struct {
 
         Piece PiecePerSquare[SquareTotal];
-        BitBoard Kings;
-        BitBoard Queens;
-        BitBoard Knights;
-        BitBoard Bishops;
-        BitBoard Rooks;
-        BitBoard Pawns;
+        BitBoard PieceBitBoards[PieceTypeCount];
 
         BitBoard Sides[SideCount];
 

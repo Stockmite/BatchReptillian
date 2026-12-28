@@ -15,7 +15,7 @@ float CalculateMaterial(Board Position, Side s) {
 
         Square s = log2(PieceSpot);
 
-        material += Position.PiecePerSquare[s];
+        material += PieceValues[Position.PiecePerSquare[s]];
 
         AllPieces ^= PieceSpot;
 
