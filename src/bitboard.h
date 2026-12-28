@@ -33,6 +33,8 @@ typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 
 #endif
 
+extern Board FilterSidesPieces(int side, Board Position);
+
 extern BitBoard GetLSB(BitBoard BB);
 
 extern BitBoard RankLookup[RankCount];
@@ -54,3 +56,5 @@ extern short GetSquareFile(Square s);
 extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
 
 extern BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType);
+
+extern BitBoard TraceRay(Square s1, Square s2);

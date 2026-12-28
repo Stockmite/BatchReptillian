@@ -28,6 +28,15 @@ typedef struct {
 
 } moveInfo;
 
+struct mNode {
+
+    move m;
+    struct mNode* ptr;
+
+};
+
+typedef struct mNode moveNode;
+
 move GenerateMove(moveInfo info) {
 
     move NewMove = 0;
@@ -72,15 +81,27 @@ move RegisterMoveInfo(Square PieceSquare, Square Dest, Piece Promotion) {
 
 }
 
-bool IsLegalMove(move m, Board Position) {
+BitBoard FilterIllegalAttacks(BitBoard AttackMask, Square location, Board Position, Side s) {
+    //Assumes the piece in question is NOT the king!
 
-    moveInfo info = ExtractMoveInfo(m);
+    BitBoard ValidSquares = ~NoSquares;
+    BitBoard PieceBB = SquareBB(location);
 
-    if (!info.SpecialMoveFlag) {
+    Square KingSquare = log2(Position.Sides[s] & Position.Kings);
 
-        
+    Position.Sides[s] &= ~PieceBB;
+    BitBoard Attackers = IsInCheck(s, Position);
 
-    }
+    if (GetPopCount(Attackers) > 1) {return NoSquares;}
+    else if (!Attackers) {return AttackMask;}
+
+    ValidSquares = Attackers;
+
+    BitBoard RayToAttacker = TraceRay(KingSquare, log2(Attackers));
+
+    ValidSquares |= RayToAttacker;
+
+    return AttackMask & ValidSquares;
 
 }
 

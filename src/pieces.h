@@ -4,21 +4,23 @@
 
     #define SideCount 2
     typedef struct {
-    BitBoard Kings;
-    BitBoard Queens;
-    BitBoard Knights;
-    BitBoard Bishops;
-    BitBoard Rooks;
-    BitBoard Pawns;
 
-    BitBoard Sides[SideCount];
+        Piece PiecePerSquare[SquareTotal];
+        BitBoard Kings;
+        BitBoard Queens;
+        BitBoard Knights;
+        BitBoard Bishops;
+        BitBoard Rooks;
+        BitBoard Pawns;
 
-    unsigned char CastlingRights;
+        BitBoard Sides[SideCount];
+
+        unsigned char CastlingRights;
     
-    short UnmovedPawns;
-    BitBoard PreviousPawnPlacement;
+        short UnmovedPawns;
+        BitBoard PreviousPawnPlacement;
 
-} Board;
+    } Board;
 #endif
 
 typedef struct {
@@ -54,6 +56,8 @@ extern BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces);
 extern BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces);
 
 extern BitBoard GetAllAttacks(Side s, Board Position);
+
+extern BitBoard IsInCheck(Side s, Board Position);
 
 short GetSquareRank(Square s) {return (s-GetSquareFile(s))/8;}
 

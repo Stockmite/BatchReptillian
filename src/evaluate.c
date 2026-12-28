@@ -1,0 +1,26 @@
+#include "pieces.h"
+#include "board.h"
+
+float PieceValues[7] = {5.0f, 3.0f, 3.25f, 9.0f, 100000.0f, 1.0f, 0.0f};
+
+float CalculateMaterial(Board Position, Side s) {
+
+    float material = 0.0f;
+
+    BitBoard AllPieces = GetAllPieces(Position);
+
+    while (AllPieces) {
+
+        BitBoard PieceSpot = GetLSB(AllPieces);
+
+        Square s = log2(PieceSpot);
+
+        material += Position.PiecePerSquare[s];
+
+        AllPieces ^= PieceSpot;
+
+    }
+
+    return material;
+
+}

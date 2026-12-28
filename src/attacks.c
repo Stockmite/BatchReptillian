@@ -192,7 +192,7 @@ BitBoard GetAllAttacks(Side s, Board Position) {
 
 }
 
-bool IsInCheck(Side s, Board Position) {
+BitBoard IsInCheck(Side s, Board Position) {
 
     Square KingSquare = log2(Position.Sides[s] & Position.Kings);
     BitBoard AllPieces = GetAllPieces(Position);
@@ -210,8 +210,7 @@ bool IsInCheck(Side s, Board Position) {
     PawnAim &= (Position.Pawns & OppPieces);
     QueenAim &= (Position.Queens & OppPieces);
 
-    if (KnightAim || RookAim || BishopAim || PawnAim || QueenAim) {return true;}
+    return (KnightAim || RookAim || BishopAim || PawnAim || QueenAim);
 
-    return false;
 
 }

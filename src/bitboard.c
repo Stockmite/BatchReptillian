@@ -11,7 +11,25 @@ typedef unsigned short int Square;
 typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 
 #define SideCount 2
+
+#define FileCount 8
+#define RankCount 8
+#define PossibleDiagonals 64
+#define PossibleAntiDs 64
+
+#define SquareTotal 64
+
+#define EmptyBoard 0ull
+#define NoSquares 0ull
+
+#define Rank8 0xFF00000000000000ull
+#define Rank1 0xFFull
+
+#define hFile 0x8080808080808080ull
+#define aFile 0x101010101010101ull
 typedef struct {
+    Piece PiecePerSquare[SquareTotal];
+
     BitBoard Kings;
     BitBoard Queens;
     BitBoard Knights;
@@ -32,22 +50,6 @@ typedef struct {
     Piece PieceType;
     Square s;
 } PieceInfo;
-
-#define FileCount 8
-#define RankCount 8
-#define PossibleDiagonals 64
-#define PossibleAntiDs 64
-
-#define SquareTotal 64
-
-#define EmptyBoard 0ull
-#define NoSquares 0ull
-
-#define Rank8 0xFF00000000000000ull
-#define Rank1 0xFFull
-
-#define hFile 0x8080808080808080ull
-#define aFile 0x101010101010101ull
 
 BitBoard RankLookup[RankCount] = {
     255ull,
@@ -1399,6 +1401,24 @@ BitBoard CalculateAim(Square location, BitBoard AllPieces, Piece PieceType) {
     }
 
     return AimMask;
+
+}
+
+BitBoard TraceRay(Square s1, Square s2) {
+
+    int Directions[8] = {N, NW, W, SW, S, SE, E, NE};
+
+    for (int ind = 0; ind < 8; ind++) {
+
+        int Direction = Directions[ind];
+
+        BitBoard Ray = RayAttack(s1, EmptyBoard, Direction);
+
+        if (SquareBB(s2) & Ray) {return Ray;}
+
+    }
+
+    return NoSquares;
 
 }
 
