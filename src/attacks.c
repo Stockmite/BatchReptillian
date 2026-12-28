@@ -81,7 +81,7 @@ BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
     unsigned short RelativeUp = (PawnSide == White) ? N : S;
 
-    return SquareBB(PawnSquare+RelativeUp+E) | SquareBB(PawnSquare+RelativeUp+W);
+    return IsValidDestination(PawnSquare+RelativeUp+E, PawnSquare) | IsValidDestination(PawnSquare+RelativeUp+W, PawnSquare);
 
 }
 
@@ -192,7 +192,7 @@ BitBoard GetAllAttacks(Side s, Board Position) {
 
 }
 
-BitBoard IsInCheck(Side s, Board Position) {
+bool IsInCheck(Side s, Board Position) {
 
     Square KingSquare = log2(Position.Sides[s] & Position.Kings);
     BitBoard AllPieces = GetAllPieces(Position);
