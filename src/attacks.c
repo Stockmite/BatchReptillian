@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#include <stdbool.h>
+
 #define SideCount 2
 
 #ifndef Board
@@ -26,6 +28,10 @@
 
 #ifndef LLU
     typedef unsigned long long LLU;
+#endif
+
+#ifndef GetAllPieces
+    BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
 #endif
 
 typedef struct {
@@ -183,5 +189,29 @@ BitBoard GetAllAttacks(Side s, Board Position) {
     }
 
     return AllAttacks;
+
+}
+
+BitBoard IsInCheck(Side s, Board Position) {
+
+    Square KingSquare = log2(Position.Sides[s] & Position.Kings);
+    BitBoard AllPieces = GetAllPieces(Position);
+    BitBoard OppPieces = Position.Sides[1-s];
+
+    BitBoard KnightAim = KnightAttacks(KingSquare);
+    BitBoard BishopAim = BishopAttacks(KingSquare, AllPieces);
+    BitBoard RookAim = RookAttacks(KingSquare, AllPieces);
+    BitBoard PawnAim = PawnAttacks(KingSquare, s);
+    BitBoard QueenAim = RookAim | BishopAim;
+
+    KnightAim &= (Position.Knights & OppPieces);
+    RookAim &= (Position.Rooks & OppPieces);
+    BishopAim &= (Position.Bishops & OppPieces);
+    PawnAim &= (Position.Pawns & OppPieces);
+    QueenAim &= (Position.Queens & OppPieces);
+
+    if (KnightAim || RookAim || BishopAim || PawnAim || QueenAim) {return true;}
+
+    return false;
 
 }

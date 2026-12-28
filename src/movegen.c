@@ -72,6 +72,18 @@ move RegisterMoveInfo(Square PieceSquare, Square Dest, Piece Promotion) {
 
 }
 
+bool IsLegalMove(move m, Board Position) {
+
+    moveInfo info = ExtractMoveInfo(m);
+
+    if (!info.SpecialMoveFlag) {
+
+        
+
+    }
+
+}
+
 void GetMovesFromMask(moveList* MoveBuff, Square PieceSquare, BitBoard Mask) {
 
     for (int ind = 0; Mask; ind++) {
