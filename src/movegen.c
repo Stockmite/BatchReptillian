@@ -87,6 +87,29 @@ void RegisterMoveNode(pMoveNode CurNodePtr, Square PieceSquare, Square Dest, Pie
 
 }
 
+void ExecuteMove(move m, Board* Position) {
+
+    moveInfo info = ExtractMoveInfo(m);
+
+    BitBoard OgBB = SquareBB(info.Og);
+    BitBoard DestBB = SquareBB(info.Dest);
+
+    Side s = (OgBB & Position->Sides[White]) ? White : Black;
+    Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];
+    Piece PieceOnDest = Position->PiecePerSquare[info.Dest];
+
+    Position->PiecePerSquare[info.Og] = Citizen; Position->PiecePerSquare[info.Dest] = info.Promotion;
+
+    Position->PieceBitBoards[PieceBeingMoved] ^= OgBB;
+    Position->PieceBitBoards[PieceBeingMoved] |= DestBB;
+    
+    if (PieceOnDest != Citizen) {Position->PieceBitBoards[PieceOnDest] ^= DestBB;}
+
+    Position->Sides[s] ^= OgBB; Position->Sides[s] |= DestBB;
+    Position->Sides[1 - s] &= ~DestBB;
+
+}
+
 BitBoard FilterIllegalAttacks(BitBoard AttackMask, Square location, Board Position, Side s) {
     //Assumes the piece in question is NOT the king!
 
@@ -122,7 +145,7 @@ moveNode GetMovesFromMask(Square PieceSquare, BitBoard Mask, Piece PieceType) {
 
         short DestVal = log2(DestSquare);
 
-        if ((PieceType == Pawn) && (DestSquare & (Rank1&Rank8))) {
+        if ((PieceType == Pawn) && (DestSquare & (Rank1|Rank8))) {
 
             for (Piece Promotion = Rook; Promotion < Queen+1; Promotion++) {
 
