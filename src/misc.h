@@ -13,3 +13,5 @@ extern moveNode* InsertNode(moveNode* CurNode, moveNode* NextNode);
 extern moveNode* PopNodeAhead(moveNode* CurNode, moveNode* NodeAhead);
 
 extern moveNode GenerateNewNode();
+
+extern moveNode GetFinalNode(moveNode* CurNode);

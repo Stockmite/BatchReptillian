@@ -18,6 +18,10 @@ typedef move* moveList;
 #define MaxRook 14
 #define MaxBishop 13
 #define MaxQueen 27
+
+#define IsNormalMove false
+#define IsEnPassant true
+#define IsCastle true
 typedef struct {
 
     Square Og;
@@ -51,7 +55,7 @@ moveInfo ExtractMoveInfo (move m) {
     info.Og = ((m & 0xFC00) >> 10);
     info.Dest = ((m & 0x3F0) >> 5);
 
-    info.Promotion = ((m & 0xC) >> 2);
+    info.Promotion = ((m & 0xE) >> 1);
 
     info.SpecialMoveFlag = (m & 1) ? true : false;
 
@@ -59,17 +63,27 @@ moveInfo ExtractMoveInfo (move m) {
 
 }
 
-move RegisterMoveInfo(Square PieceSquare, Square Dest, Piece Promotion) {
+move RegisterMoveInfo(Square PieceSquare, Square Dest, Piece Promotion, bool SpecialMoveFlag) {
 
     moveInfo info;
 
     info.Og = PieceSquare; info.Dest = Dest;
 
     info.Promotion = Promotion;
-    
-    info.SpecialMoveFlag = (Promotion == Citizen) ? false : true;
+
+    info.SpecialMoveFlag = SpecialMoveFlag;
 
     return GenerateMove(info);
+
+}
+
+void RegisterMoveNode(pMoveNode CurNodePtr, Square PieceSquare, Square Dest, Piece Promotion, bool IsSpecialMove) {
+
+    CurNodePtr->m = RegisterMoveInfo(PieceSquare, Dest, Promotion, IsSpecialMove);
+        
+    moveNode NewNode = GenerateNewNode();
+
+    CurNodePtr->ptr = &NewNode;
 
 }
 
@@ -97,9 +111,9 @@ BitBoard FilterIllegalAttacks(BitBoard AttackMask, Square location, Board Positi
 
 }
 
-moveNode GetMovesFromMask(Square PieceSquare, BitBoard Mask) {
+moveNode GetMovesFromMask(Square PieceSquare, BitBoard Mask, Piece PieceType) {
 
-    moveNode StartingNode;
+    moveNode StartingNode = GenerateNewNode();
     pMoveNode CurNodePtr = &StartingNode;
 
     while (Mask) {
@@ -108,35 +122,23 @@ moveNode GetMovesFromMask(Square PieceSquare, BitBoard Mask) {
 
         short DestVal = log2(DestSquare);
 
-        CurNodePtr->m = RegisterMoveInfo(PieceSquare, DestVal, Citizen); Mask ^= DestSquare;
-        
-        moveNode NewNode = GenerateNewNode();
+        if ((PieceType == Pawn) && (DestSquare & (Rank1&Rank8))) {
 
-        CurNodePtr->ptr = &NewNode;
+            for (Piece Promotion = Rook; Promotion < Queen+1; Promotion++) {
+
+            RegisterMoveNode(CurNodePtr, PieceSquare, DestVal, Promotion, IsNormalMove);
+
+            Mask ^= DestSquare; continue;
+
+        }
+
+        }
+
+        RegisterMoveNode(CurNodePtr, PieceSquare, DestVal, PieceType, IsNormalMove); Mask ^= DestSquare;
 
     }
 
     return StartingNode;
-
-}
-
-void GetPromotions(moveList* MoveBuff, Square PawnSquare, BitBoard Mask) {
-
-    for (int ind = 0; Mask; ind++) {
-
-        BitBoard DestSquare = GetLSB(Mask);
-
-        Square Dest = log2(DestSquare);
-
-        for (Piece Promotion = Rook; Promotion < Queen+1; Promotion++) {
-
-            MoveBuff[ind] = RegisterMoveInfo(PawnSquare, Dest, Promotion);
-
-        }
-
-         Mask ^= DestSquare;
-
-    }
 
 }
 
@@ -156,44 +158,44 @@ moveNode KnightMoves(Square KnightSquare, Board Position, Side s) {
 
     BitBoard KnightMask = KnightAttacks(KnightSquare) & ~FriendlyPieces;
 
-    moveNode FirstKnightNode = GetMovesFromMask(KnightSquare, KnightMask);
+    return GetMovesFromMask(KnightSquare, KnightMask, Knight);
 
 }
 
-moveNode RookMoves(Square RookSquare, Board Position, Side s, move CandidateMoves[MaxRook]) {
+moveNode RookMoves(Square RookSquare, Board Position, Side s) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard RookMask = RookAttacks(RookSquare, GetAllPieces(Position));
     RookMask &= ~FriendlyPieces;
 
-    moveNode FirstRookNode = GetMovesFromMask(CandidateMoves, RookSquare, RookMask);
+    return GetMovesFromMask(RookSquare, RookMask, Rook);
 
 }
 
-moveNode BishopMoves(Square BishopSquare, Board Position, Side s, move CandidateMoves[MaxBishop]) {
+moveNode BishopMoves(Square BishopSquare, Board Position, Side s) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard BishopMask = BishopAttacks(BishopSquare, GetAllPieces(Position));
     BishopMask &= ~FriendlyPieces;
 
-    moveNode FirstKnightNode = GetMovesFromMask(CandidateMoves, BishopSquare, BishopMask);
+    return GetMovesFromMask(BishopSquare, BishopMask, Bishop);
 
 }
 
-moveNode QueenMoves(Square QueenSquare, Board Position, Side s, move CandidateMoves[MaxQueen]) {
+moveNode QueenMoves(Square QueenSquare, Board Position, Side s) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
     BitBoard QueenMask = BishopAttacks(QueenSquare, GetAllPieces(Position));
     QueenMask &= ~FriendlyPieces;
 
-    moveNode FirstKnightNode = GetMovesFromMask(CandidateMoves, QueenSquare, QueenMask);
+    return GetMovesFromMask(QueenSquare, QueenMask, Queen);
 
 }
 
-void RegisterEnPassant(Square PawnSquare, Board Position, Side s, move* EnPassant, short file) {
+void RegisterEnPassant(Square PawnSquare, Board Position, Side s, pMoveNode EnPassant, short file) {
 
     short pfile = GetSquareFile(PawnSquare);
 
@@ -205,17 +207,18 @@ void RegisterEnPassant(Square PawnSquare, Board Position, Side s, move* EnPassan
     EnPassantCheck &= Position.PreviousPawnPlacement;
     EnPassantCheck &= FileLookup[file];
 
-    move PotentialEnPassant = RegisterMoveInfo(PawnSquare, PawnSquare+(file-pfile)+RelativeUp, Citizen);
+    Square EnPassantSquare = PawnSquare+(file-pfile)+RelativeUp;
 
-    *EnPassant = (EnPassantCheck) ? PotentialEnPassant : NullMove;
+    if (EnPassantCheck) {RegisterMoveNode(EnPassant, PawnSquare, EnPassantSquare, Pawn, IsEnPassant);}
 
 }
 
-void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[MaxPawn]) {
+moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
+
+    moveNode StartingNode = GenerateNewNode();
+    pMoveNode CurNodePtr = &StartingNode;
 
     unsigned short RelativeUp = (N + ((1-s)*(2*S)));
-
-    int finalrank = 1 + (5 * s);
 
     BitBoard OppPieces = Position.Sides[s];
 
@@ -228,15 +231,17 @@ void PawnMoves(Square PawnSquare, Board Position, Side s, move CandidateMoves[Ma
 
     BitBoard GeneralPawnMask = (PawnAttacks(PawnSquare, s) & OppPieces) | (PawnSightline & ~GetAllPieces(Position));
 
-    if (GetSquareRank(PawnSquare) != finalrank) {GetMovesFromMask(CandidateMoves, PawnSquare, GeneralPawnMask);}
-    else {GetPromotions(CandidateMoves, PawnSquare, GeneralPawnMask);}
+    StartingNode = GetMovesFromMask(PawnSquare, GeneralPawnMask, Pawn);
 
-    RegisterEnPassant(PawnSquare, Position, s, CandidateMoves+2, GetSquareFile(PawnSquare)+1);
-    RegisterEnPassant(PawnSquare, Position, s, CandidateMoves+2, GetSquareFile(PawnSquare)-1);
+    GetFinalNode(CurNodePtr);
+
+    RegisterEnPassant(PawnSquare, Position, s, CurNodePtr, GetSquareFile(PawnSquare)+1);
+    RegisterEnPassant(PawnSquare, Position, s, CurNodePtr, GetSquareFile(PawnSquare)-1);
 
 }
 
-void RegisterCastling(Square KingSquare, Board Position, Side s, move* CastlingMoves) {
+void RegisterCastling(Square KingSquare, Board Position, Side s, pMoveNode CastlingMoves) {
+    //TODO: Make this compatible with Freestyle Chess
 
     char RelevantHistory = (s) ? Position.CastlingRights >> 4 : Position.CastlingRights & 0xF;
 
@@ -249,16 +254,19 @@ void RegisterCastling(Square KingSquare, Board Position, Side s, move* CastlingM
     if (RelevantHistory & 2) {
 
         if (!(AllAttacks & KingSide & AllPieces)) {
-            CastlingMoves[0] = RegisterMoveInfo(KingSquare, KingSquare+(2*E), Citizen);
+            RegisterMoveNode(CastlingMoves, KingSquare, KingSquare+(2*E), King, IsCastle);
         }
         if (!(AllAttacks & QueenSide & AllPieces)) {
-            CastlingMoves[1] = RegisterMoveInfo(KingSquare, KingSquare+(2*W), Citizen);
+            RegisterMoveNode(CastlingMoves, KingSquare, KingSquare+(2*W), King, IsCastle);
         }
     }
 
 }
 
-void KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[MaxKing]) {
+moveNode KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[MaxKing]) {
+
+    moveNode StartingNode = GenerateNewNode();
+    pMoveNode CurNodePtr = &StartingNode;
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
@@ -267,7 +275,11 @@ void KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[Ma
     KingMask &= ~FriendlyPieces;
     KingMask &= ~GetAllAttacks(s, Position);
 
-    GetMovesFromMask(CandidateMoves, KingSquare, KingMask);
-    RegisterCastling(KingSquare, Position, s, CandidateMoves+6);
+    StartingNode = GetMovesFromMask(CandidateMoves, KingSquare, KingMask);
+    GetFinalNode(CurNodePtr);
+
+    RegisterCastling(KingSquare, Position, s, CurNodePtr);
+
+    return StartingNode;
 
 }

@@ -30,3 +30,9 @@ moveNode GenerateNewNode() {
 
     return NewNode;
 }
+
+moveNode GetFinalNode(moveNode* CurNode) {
+
+    while (CurNode->ptr != NULL) {CurNode = CurNode->ptr;}
+
+}
