@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 #define SideCount 2
-#define PieceTypeCount 6
+#define PieceTypeCount 7
 
 #ifndef Board
     typedef struct {
@@ -75,7 +75,7 @@ BitBoard KnightAttacks(Square KnightSquare) {
 
 BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
-    unsigned short RelativeUp = (PawnSide == White) ? N : S;
+    short RelativeUp = (PawnSide == White) ? N : S;
 
     return IsValidDestination(PawnSquare+RelativeUp+E, PawnSquare) | IsValidDestination(PawnSquare+RelativeUp+W, PawnSquare);
 

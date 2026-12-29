@@ -11,7 +11,7 @@ typedef unsigned short int Square;
 typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 
 #define SideCount 2
-#define PieceTypeCount 6
+#define PieceTypeCount 7
 
 #define FileCount 8
 #define RankCount 8
@@ -31,7 +31,7 @@ typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 typedef struct {
     Piece PiecePerSquare[SquareTotal];
 
-    BitBoard PieceBitBoards[6];
+    BitBoard PieceBitBoards[PieceTypeCount];
 
     BitBoard Sides[SideCount];
 

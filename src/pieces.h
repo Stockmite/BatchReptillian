@@ -3,7 +3,7 @@
 #ifndef SideCount
 
     #define SideCount 2
-    #define PieceTypeCount 6
+    #define PieceTypeCount 7
     typedef struct {
 
         Piece PiecePerSquare[SquareTotal];

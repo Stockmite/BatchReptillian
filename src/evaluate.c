@@ -1,7 +1,7 @@
 #include "pieces.h"
 #include "board.h"
 
-float PieceValues[7] = {5.0f, 3.0f, 3.25f, 9.0f, 100000.0f, 1.0f, 0.0f};
+float PieceValues[PieceTypeCount] = {5.0f, 3.0f, 3.25f, 9.0f, 100000.0f, 1.0f, 0.0f};
 
 float CalculateMaterial(Board Position, Side s) {
 

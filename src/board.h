@@ -52,6 +52,27 @@ BitBoard CreateMaskPerRank(BitBoard Ranks[RankCount]) {
 
 }
 
+void CreatePiece(Square location, Board* Position, Side s, Piece PieceType) {
+
+    BitBoard locationBB = SquareBB(location);
+
+    Position->PiecePerSquare[location] = PieceType;
+    Position->PieceBitBoards[PieceType] |= locationBB;
+    Position->Sides[s] |= locationBB;
+
+}
+
+void DestroyPiece(Square location, Board* Position, Side s) {
+
+    BitBoard locationBB = SquareBB(location);
+    Piece PieceType = Position->PiecePerSquare[location];
+
+    Position->PiecePerSquare[location] = Citizen;
+    Position->PieceBitBoards[PieceType] &= ~locationBB;
+    Position->Sides[s] &= ~locationBB;
+
+}
+
 #define a1 0
 #define b1 1
 #define c1 2

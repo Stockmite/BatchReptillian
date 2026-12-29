@@ -87,26 +87,54 @@ void RegisterMoveNode(pMoveNode CurNodePtr, Square PieceSquare, Square Dest, Pie
 
 }
 
+void MovePiece(moveInfo info, Board* Position) {
+
+    Side s = (SquareBB(info.Og) & Position->Sides[White]) ? White : Black;
+    
+    Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];
+
+    DestroyPiece(info.Og, Position, s);
+    DestroyPiece(info.Dest, Position, s);
+
+    CreatePiece(info.Dest, Position, s, PieceBeingMoved);
+
+}
+
 void ExecuteMove(move m, Board* Position) {
 
     moveInfo info = ExtractMoveInfo(m);
 
-    BitBoard OgBB = SquareBB(info.Og);
-    BitBoard DestBB = SquareBB(info.Dest);
+    MovePiece(info, Position);
 
-    Side s = (OgBB & Position->Sides[White]) ? White : Black;
+    Side s = (SquareBB(info.Og) & Position->Sides[White]) ? White : Black;
     Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];
-    Piece PieceOnDest = Position->PiecePerSquare[info.Dest];
 
-    Position->PiecePerSquare[info.Og] = Citizen; Position->PiecePerSquare[info.Dest] = info.Promotion;
+    if (info.SpecialMoveFlag) {
 
-    Position->PieceBitBoards[PieceBeingMoved] ^= OgBB;
-    Position->PieceBitBoards[PieceBeingMoved] |= DestBB;
-    
-    if (PieceOnDest != Citizen) {Position->PieceBitBoards[PieceOnDest] ^= DestBB;}
+        switch (PieceBeingMoved) {
+            case (Pawn):
+                short RelativeUp = (N + ((1-s)*(2*S)));
 
-    Position->Sides[s] ^= OgBB; Position->Sides[s] |= DestBB;
-    Position->Sides[1 - s] &= ~DestBB;
+                DestroyPiece(info.Dest-RelativeUp, Position, s);
+                break;
+
+            case (King):
+
+                short rookf = GetSquareRank(info.Dest);
+
+                moveInfo rmInfo;
+
+                rmInfo.Og = (info.Dest == (8*rookf)+c1) ? (8*rookf)+a1 : (8*rookf)+h1;
+                rmInfo.Dest = (info.Dest == (8*rookf)+c1) ? (8*rookf)+d1 : (8*rookf)+f1;
+                rmInfo.Promotion = Rook; rmInfo.SpecialMoveFlag = false;
+
+                MovePiece(rmInfo, Position);
+
+                break;
+
+        }
+
+    }
 
 }
 
@@ -173,8 +201,6 @@ bool HasPawnMoved(short pawnf, Side s, Board Position) {
 
 }
 
-//I'm not sure if there's more benefit to writing a function that generates moves for all knights
-//in the position or just one
 moveNode KnightMoves(Square KnightSquare, Board Position, Side s) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
@@ -223,7 +249,7 @@ void RegisterEnPassant(Square PawnSquare, Board Position, Side s, pMoveNode EnPa
     short pfile = GetSquareFile(PawnSquare);
 
     BitBoard OppPawns = (Position.PieceBitBoards[Pawn]) & Position.Sides[1 - s];
-    unsigned short RelativeUp = (N + ((1-s)*(2*S)));
+    short RelativeUp = (N + ((1-s)*(2*S)));
 
     BitBoard EnPassantCheck = (s) ? (OppPawns << 8) : (OppPawns >> 8);
     
@@ -241,7 +267,7 @@ moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
     moveNode StartingNode = GenerateNewNode();
     pMoveNode CurNodePtr = &StartingNode;
 
-    unsigned short RelativeUp = (N + ((1-s)*(2*S)));
+    short RelativeUp = (N + ((1-s)*(2*S)));
 
     BitBoard OppPieces = Position.Sides[s];
 
@@ -264,7 +290,6 @@ moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
 }
 
 void RegisterCastling(Square KingSquare, Board Position, Side s, pMoveNode CastlingMoves) {
-    //TODO: Make this compatible with Freestyle Chess
 
     char RelevantHistory = (s) ? Position.CastlingRights >> 4 : Position.CastlingRights & 0xF;
 
@@ -276,11 +301,13 @@ void RegisterCastling(Square KingSquare, Board Position, Side s, pMoveNode Castl
 
     if (RelevantHistory & 2) {
 
+        int kingr = GetSquareRank(KingSquare);
+
         if (!(AllAttacks & KingSide & AllPieces)) {
-            RegisterMoveNode(CastlingMoves, KingSquare, KingSquare+(2*E), King, IsCastle);
+            RegisterMoveNode(CastlingMoves, KingSquare, (kingr*8)+c1, King, IsCastle);
         }
         if (!(AllAttacks & QueenSide & AllPieces)) {
-            RegisterMoveNode(CastlingMoves, KingSquare, KingSquare+(2*W), King, IsCastle);
+            RegisterMoveNode(CastlingMoves, KingSquare, (kingr*8)+g1, King, IsCastle);
         }
     }
 
