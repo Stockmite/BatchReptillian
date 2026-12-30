@@ -11,7 +11,7 @@
 
         BitBoard Sides[SideCount];
 
-        unsigned char CastlingRights;
+        short CastlingRights;
     
         short UnmovedPawns;
         BitBoard PreviousPawnPlacement;
@@ -32,6 +32,8 @@ typedef struct {
 
     } MagicsData;
 #endif
+
+#define GetAllPiecesF 0x0ull
 
 extern void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType);
 extern void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType);
@@ -57,4 +59,6 @@ extern BitBoard IsInCheck(Side s, Board Position);
 
 short GetSquareRank(Square s) {return (s-GetSquareFile(s))/8;}
 
-BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
+#ifndef GetAllPiecesF
+    BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
+#endif

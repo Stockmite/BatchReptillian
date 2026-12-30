@@ -13,7 +13,7 @@
 
     BitBoard Sides[SideCount];
 
-    unsigned char CastlingRights;
+    short CastlingRights;
     
     int UnmovedPawns;
     BitBoard PreviousPawnPlacement;
@@ -26,9 +26,8 @@
     typedef unsigned long long LLU;
 #endif
 
-#ifndef GetAllPieces
-    BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
-#endif
+#define GetAllPiecesF 0x0ull
+BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
 
 typedef struct {
 

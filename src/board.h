@@ -150,3 +150,6 @@ void DestroyPiece(Square location, Board* Position, Side s) {
 
 #define Rank6 0xFF0000000000ull
 #define Rank3 0xFF0000ull
+
+#define Rank7 0xFF000000000000ull
+#define Rank2 0xFF00ull

@@ -33,8 +33,6 @@ typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 
 #endif
 
-extern Board FilterSidesPieces(int side, Board Position);
-
 extern BitBoard GetLSB(BitBoard BB);
 
 extern BitBoard RankLookup[RankCount];

@@ -98,6 +98,12 @@ void MovePiece(moveInfo info, Board* Position) {
 
     CreatePiece(info.Dest, Position, s, PieceBeingMoved);
 
+    BitBoard AffectedSquares = SquareBB(info.Og) | SquareBB(info.Dest);
+    AffectedSquares &= 0x91FF00000000FF91ull;
+
+    Position->CastlingRights &= (((AffectedSquares&Rank8)>>56) | ((AffectedSquares&Rank1)<<8));
+    Position->UnmovedPawns &= (((AffectedSquares&Rank2)>>8) | ((AffectedSquares&Rank7)>>40));
+
 }
 
 void ExecuteMove(move m, Board* Position) {
@@ -106,7 +112,10 @@ void ExecuteMove(move m, Board* Position) {
 
     MovePiece(info, Position);
 
-    Side s = (SquareBB(info.Og) & Position->Sides[White]) ? White : Black;
+    BitBoard OgBB = SquareBB(info.Og);
+
+    Side s = (OgBB & Position->Sides[White]) ? White : Black;
+
     Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];
 
     if (info.SpecialMoveFlag) {
@@ -120,12 +129,12 @@ void ExecuteMove(move m, Board* Position) {
 
             case (King):
 
-                short rookf = GetSquareRank(info.Dest);
+                short rookr = GetSquareRank(info.Dest);
 
                 moveInfo rmInfo;
 
-                rmInfo.Og = (info.Dest == (8*rookf)+c1) ? (8*rookf)+a1 : (8*rookf)+h1;
-                rmInfo.Dest = (info.Dest == (8*rookf)+c1) ? (8*rookf)+d1 : (8*rookf)+f1;
+                rmInfo.Og = (info.Dest == (8*rookr)+c1) ? (8*rookr)+a1 : (8*rookr)+h1;
+                rmInfo.Dest = (info.Dest == (8*rookr)+c1) ? (8*rookr)+d1 : (8*rookr)+f1;
                 rmInfo.Promotion = Rook; rmInfo.SpecialMoveFlag = false;
 
                 MovePiece(rmInfo, Position);
@@ -207,6 +216,8 @@ moveNode KnightMoves(Square KnightSquare, Board Position, Side s) {
 
     BitBoard KnightMask = KnightAttacks(KnightSquare) & ~FriendlyPieces;
 
+    KnightMask = FilterIllegalAttacks(KnightMask, KnightSquare, Position, s);
+
     return GetMovesFromMask(KnightSquare, KnightMask, Knight);
 
 }
@@ -217,6 +228,8 @@ moveNode RookMoves(Square RookSquare, Board Position, Side s) {
 
     BitBoard RookMask = RookAttacks(RookSquare, GetAllPieces(Position));
     RookMask &= ~FriendlyPieces;
+
+    RookMask = FilterIllegalAttacks(RookMask, RookSquare, Position, s);
 
     return GetMovesFromMask(RookSquare, RookMask, Rook);
 
@@ -229,6 +242,8 @@ moveNode BishopMoves(Square BishopSquare, Board Position, Side s) {
     BitBoard BishopMask = BishopAttacks(BishopSquare, GetAllPieces(Position));
     BishopMask &= ~FriendlyPieces;
 
+    BishopMask = FilterIllegalAttacks(BishopMask, BishopSquare, Position, s);
+
     return GetMovesFromMask(BishopSquare, BishopMask, Bishop);
 
 }
@@ -239,6 +254,8 @@ moveNode QueenMoves(Square QueenSquare, Board Position, Side s) {
 
     BitBoard QueenMask = BishopAttacks(QueenSquare, GetAllPieces(Position));
     QueenMask &= ~FriendlyPieces;
+
+    QueenMask = FilterIllegalAttacks(QueenMask, QueenSquare, Position, s);
 
     return GetMovesFromMask(QueenSquare, QueenMask, Queen);
 
@@ -251,14 +268,19 @@ void RegisterEnPassant(Square PawnSquare, Board Position, Side s, pMoveNode EnPa
     BitBoard OppPawns = (Position.PieceBitBoards[Pawn]) & Position.Sides[1 - s];
     short RelativeUp = (N + ((1-s)*(2*S)));
 
-    BitBoard EnPassantCheck = (s) ? (OppPawns << 8) : (OppPawns >> 8);
+    BitBoard EnPassantCheck = (s) ? (OppPawns << 16) : (OppPawns >> 16);
     
     EnPassantCheck &= Position.PreviousPawnPlacement;
     EnPassantCheck &= FileLookup[file];
 
     Square EnPassantSquare = PawnSquare+(file-pfile)+RelativeUp;
+    
+    DestroyPiece(EnPassantSquare-RelativeUp, &Position, s);
+    if (FilterIllegalAttacks(SquareBB(EnPassantSquare), PawnSquare, Position, s)) {
 
-    if (EnPassantCheck) {RegisterMoveNode(EnPassant, PawnSquare, EnPassantSquare, Pawn, IsEnPassant);}
+        RegisterMoveNode(EnPassant, PawnSquare, EnPassantSquare, Pawn, IsEnPassant);
+
+    }
 
 }
 
@@ -279,6 +301,7 @@ moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
     } else {PawnSightline = RayAttack(PawnSquare, Blockers | SquareBB(PawnSquare+RelativeUp), RelativeUp);}
 
     BitBoard GeneralPawnMask = (PawnAttacks(PawnSquare, s) & OppPieces) | (PawnSightline & ~GetAllPieces(Position));
+    GeneralPawnMask = FilterIllegalAttacks(GeneralPawnMask, PawnSquare, Position, s);
 
     StartingNode = GetMovesFromMask(PawnSquare, GeneralPawnMask, Pawn);
 
@@ -291,7 +314,7 @@ moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
 
 void RegisterCastling(Square KingSquare, Board Position, Side s, pMoveNode CastlingMoves) {
 
-    char RelevantHistory = (s) ? Position.CastlingRights >> 4 : Position.CastlingRights & 0xF;
+    char RelevantHistory = (s) ? Position.CastlingRights >> 8 : Position.CastlingRights & 0xFF;
 
     BitBoard KingSide = RayAttack(KingSquare, EmptyBoard, E);
     BitBoard QueenSide = RayAttack(KingSquare, EmptyBoard, W);
@@ -331,5 +354,11 @@ moveNode KingMoves(Square KingSquare, Board Position, Side s, move CandidateMove
     RegisterCastling(KingSquare, Position, s, CurNodePtr);
 
     return StartingNode;
+
+}
+
+moveNode GetAllLegalMoves(Board Position, Side s) {
+
+    
 
 }
