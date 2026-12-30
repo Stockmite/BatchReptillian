@@ -380,8 +380,30 @@ moveNode GetMovesForPiece(Board Position, Side s, Square location) {
 
 }
 
-moveNode GetAllLegalMoves() {
+moveNode GetAllLegalMoves(Board Position, Side s) {
 
-    
+    moveNode StartingNode = GenerateNewNode();
+    pMoveNode CurNodePtr = &StartingNode;
+
+    while (Position.Sides[s]) {
+
+        BitBoard PieceBBSquare = GetLSB(Position.Sides[s]);
+
+        Square PieceSquare = log2(PieceBBSquare);
+
+        moveNode PieceMovesNode = GetMovesForPiece(Position, s, PieceSquare);
+
+        CurNodePtr->ptr = &PieceMovesNode;
+
+        GetFinalNode(CurNodePtr); Position.Sides[s] ^= PieceBBSquare;
+
+
+    }
+
+    if (StartingNode.ptr == NULL) {return StartingNode;}
+
+    StartingNode = *(StartingNode.ptr);
+
+    return StartingNode;
 
 }
