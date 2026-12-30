@@ -336,7 +336,7 @@ void RegisterCastling(Square KingSquare, Board Position, Side s, pMoveNode Castl
 
 }
 
-moveNode KingMoves(Square KingSquare, Board Position, Side s, move CandidateMoves[MaxKing]) {
+moveNode KingMoves(Square KingSquare, Board Position, Side s) {
 
     moveNode StartingNode = GenerateNewNode();
     pMoveNode CurNodePtr = &StartingNode;
@@ -348,7 +348,7 @@ moveNode KingMoves(Square KingSquare, Board Position, Side s, move CandidateMove
     KingMask &= ~FriendlyPieces;
     KingMask &= ~GetAllAttacks(s, Position);
 
-    StartingNode = GetMovesFromMask(CandidateMoves, KingSquare, KingMask);
+    StartingNode = GetMovesFromMask(KingSquare, KingMask, King);
     GetFinalNode(CurNodePtr);
 
     RegisterCastling(KingSquare, Position, s, CurNodePtr);
@@ -357,7 +357,30 @@ moveNode KingMoves(Square KingSquare, Board Position, Side s, move CandidateMove
 
 }
 
-moveNode GetAllLegalMoves(Board Position, Side s) {
+moveNode GetMovesForPiece(Board Position, Side s, Square location) {
+
+    Piece PieceType = Position.PiecePerSquare[location];
+
+    switch (PieceType) {
+        case Knight:
+            return KnightMoves(location, Position, s);
+        case Pawn:
+            return PawnMoves(location, Position, s);
+        case Rook:
+            return RookMoves(location, Position, s);
+        case Bishop:
+            return BishopMoves(location, Position, s);
+        case Queen:
+            return QueenMoves(location, Position, s);
+        case King:
+            return KingMoves(location, Position, s);
+        default:
+            return GenerateNewNode();
+    }
+
+}
+
+moveNode GetAllLegalMoves() {
 
     
 
