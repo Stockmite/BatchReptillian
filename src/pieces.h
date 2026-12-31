@@ -11,6 +11,10 @@
 
         BitBoard Sides[SideCount];
 
+        Side SideToMove;
+
+        int HalfMoveClock;
+
         short CastlingRights;
     
         short UnmovedPawns;

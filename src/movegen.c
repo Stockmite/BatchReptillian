@@ -89,6 +89,8 @@ void RegisterMoveNode(pMoveNode CurNodePtr, Square PieceSquare, Square Dest, Pie
 
 void MovePiece(moveInfo info, Board* Position) {
 
+    Position->PreviousPawnPlacement = Position->PieceBitBoards[Pawn];
+
     Side s = (SquareBB(info.Og) & Position->Sides[White]) ? White : Black;
     
     Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];

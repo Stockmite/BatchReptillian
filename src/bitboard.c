@@ -35,6 +35,10 @@ typedef struct {
 
     BitBoard Sides[SideCount];
 
+    int SideToMove;
+
+    int HalfMoveClock;
+
     unsigned char CastlingRights;
 
     short UnmovedPawns;

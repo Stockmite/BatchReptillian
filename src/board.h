@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <ctype.h>
 
 #ifndef BitBoard
     typedef unsigned long long BitBoard;
@@ -153,3 +154,61 @@ void DestroyPiece(Square location, Board* Position, Side s) {
 
 #define Rank7 0xFF000000000000ull
 #define Rank2 0xFF00ull
+
+void GetPieceFromChar(Board* pPosition, char letter, Square location) {
+
+    switch (letter) {
+        case 'Q':
+            CreatePiece(location, pPosition, White, Queen);
+            break;
+        case 'q':
+            CreatePiece(location, pPosition, Black, Queen);
+            break;
+        case 'K':
+            CreatePiece(location, pPosition, White, King);
+            break;
+        case 'k':
+            CreatePiece(location, pPosition, Black, King);
+            break;
+        case 'N':
+            CreatePiece(location, pPosition, White, Knight);
+            break;
+        case 'n':
+            CreatePiece(location, pPosition, Black, Knight);
+            break;
+        case 'P':
+            CreatePiece(location, pPosition, White, Pawn);
+            break;
+        case 'p':
+            CreatePiece(location, pPosition, Black, Pawn);
+            break;
+        case 'B':
+            CreatePiece(location, pPosition, White, Bishop);
+            break;
+        case 'b':
+            CreatePiece(location, pPosition, Black, Bishop);
+            break;
+        case 'R':
+            CreatePiece(location, pPosition, White, Rook);
+            break;
+        case 'r':
+            CreatePiece(location, pPosition, Black, Rook);
+            break;
+
+    }
+
+}
+
+Board read_FEN_string(char* FenString) {
+
+        Square location = 63;
+
+        int index; 
+
+        for (index = 0; FenString != '\0'; index++) {
+
+            
+
+        }
+
+}
