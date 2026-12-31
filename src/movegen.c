@@ -89,8 +89,6 @@ void RegisterMoveNode(pMoveNode CurNodePtr, Square PieceSquare, Square Dest, Pie
 
 void MovePiece(moveInfo info, Board* Position) {
 
-    Position->PreviousPawnPlacement = Position->PieceBitBoards[Pawn];
-
     Side s = (SquareBB(info.Og) & Position->Sides[White]) ? White : Black;
     
     Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];
@@ -112,6 +110,9 @@ void ExecuteMove(move m, Board* Position) {
 
     moveInfo info = ExtractMoveInfo(m);
 
+    Position->EnPassantSquares = 0;
+    short PreviousPawnPlacement = Position->UnmovedPawns;
+
     MovePiece(info, Position);
 
     BitBoard OgBB = SquareBB(info.Og);
@@ -119,6 +120,8 @@ void ExecuteMove(move m, Board* Position) {
     Side s = (OgBB & Position->Sides[White]) ? White : Black;
 
     Piece PieceBeingMoved = Position->PiecePerSquare[info.Og];
+
+    if (PieceBeingMoved==Pawn){Position->EnPassantSquares = PreviousPawnPlacement^Position->UnmovedPawns;}
 
     if (info.SpecialMoveFlag) {
 
@@ -263,30 +266,29 @@ moveNode QueenMoves(Square QueenSquare, Board Position, Side s) {
 
 }
 
-void RegisterEnPassant(Square PawnSquare, Board Position, Side s, pMoveNode EnPassant, short file) {
+void RegisterEnPassant(Square PawnSquare, Board Position, Side s, pMoveNode EnPassant) {
 
-    short pfile = GetSquareFile(PawnSquare);
-
-    BitBoard OppPawns = (Position.PieceBitBoards[Pawn]) & Position.Sides[1 - s];
+    BitBoard ValidSquares = (s) ? Position.EnPassantSquares & 0xFF: Position.EnPassantSquares >> 8;
     short RelativeUp = (N + ((1-s)*(2*S)));
 
-    BitBoard EnPassantCheck = (s) ? (OppPawns << 16) : (OppPawns >> 16);
+    BitBoard PawnAim = PawnAttacks(PawnSquare, s);
+    PawnAim &= ValidSquares;
     
-    EnPassantCheck &= Position.PreviousPawnPlacement;
-    EnPassantCheck &= FileLookup[file];
+    if (PawnAim) {
+        Square EnPassantSquare = log2(PawnAim);
 
-    Square EnPassantSquare = PawnSquare+(file-pfile)+RelativeUp;
-    
-    DestroyPiece(EnPassantSquare-RelativeUp, &Position, s);
-    if (FilterIllegalAttacks(SquareBB(EnPassantSquare), PawnSquare, Position, s)) {
+        DestroyPiece(EnPassantSquare-RelativeUp, &Position, s);
+        if (FilterIllegalAttacks(PawnAim, PawnSquare, Position, s)) {
 
-        RegisterMoveNode(EnPassant, PawnSquare, EnPassantSquare, Pawn, IsEnPassant);
+            RegisterMoveNode(EnPassant, PawnSquare, EnPassantSquare, Pawn, IsEnPassant);
 
+        }
     }
 
 }
 
 moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
+    //TODO: Optimize this function later
 
     moveNode StartingNode = GenerateNewNode();
     pMoveNode CurNodePtr = &StartingNode;
@@ -309,8 +311,7 @@ moveNode PawnMoves(Square PawnSquare, Board Position, Side s) {
 
     GetFinalNode(CurNodePtr);
 
-    RegisterEnPassant(PawnSquare, Position, s, CurNodePtr, GetSquareFile(PawnSquare)+1);
-    RegisterEnPassant(PawnSquare, Position, s, CurNodePtr, GetSquareFile(PawnSquare)-1);
+    RegisterEnPassant(PawnSquare, Position, s, CurNodePtr);
 
 }
 

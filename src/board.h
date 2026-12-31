@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <stdlib.h>
+
 #include <ctype.h>
 
 #ifndef BitBoard
@@ -199,16 +201,66 @@ void GetPieceFromChar(Board* pPosition, char letter, Square location) {
 
 }
 
+Board InitializePosition() {
+
+    Board NewPosition;
+
+    for (Square location = 0; location < SquareTotal; location++) {
+
+        NewPosition.PiecePerSquare[location] = Citizen;
+
+    }
+
+    NewPosition.CastlingRights = 0x3F;
+    NewPosition.HalfMoveClock = 0;
+    NewPosition.SideToMove = White;
+    NewPosition.UnmovedPawns = 0xFFFF;
+
+    return NewPosition;
+
+}
+
 Board read_FEN_string(char* FenString) {
+
+    //Yes, this code is completely unprepared to handle invalid FEN strings, oh well
+
+        Board NewPosition = InitializePosition();
 
         Square location = 63;
 
         int index; 
 
-        for (index = 0; FenString != '\0'; index++) {
+        for (index = 0; (FenString != '\0') && (location > -1); index++) {
 
-            
+            char buf = FenString[index];
+
+            if (isalpha(buf) && (buf != '/')) {
+
+                GetPieceFromChar(&NewPosition, buf, location);
+                location--;
+
+            } else if (isdigit(buf)) {
+
+                Square EmptyDistance = (Square)(buf - '0');
+                location -= EmptyDistance;
+            }
 
         }
+
+        int spaceCount = 0;
+
+        for (index = index; (FenString != '\0'); index++) {
+
+            if (FenString[index] == ' ') {spaceCount++; continue;}
+
+            switch (spaceCount) {
+                case 1:
+                    break;
+
+            }
+
+        }
+
+        return NewPosition;
 
 }

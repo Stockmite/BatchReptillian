@@ -18,7 +18,7 @@
         short CastlingRights;
     
         short UnmovedPawns;
-        BitBoard PreviousPawnPlacement;
+        short EnPassantSquares;
 
     } Board;
 #endif

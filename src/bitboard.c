@@ -42,7 +42,7 @@ typedef struct {
     unsigned char CastlingRights;
 
     short UnmovedPawns;
-    BitBoard PreviousPawnPlacement;
+    short EnPassantSquares;
 
 } Board;
 
