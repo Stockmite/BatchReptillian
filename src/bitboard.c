@@ -1,7 +1,11 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+#include <stdio.h>
+
 #include <math.h>
+
+#include "misc.h"
 
 typedef unsigned long long BitBoard;
 typedef BitBoard* BBlist;
@@ -9,6 +13,8 @@ typedef unsigned long long LLU;
 typedef unsigned short int Square;
 
 typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
+
+LLU check[65] = {0};
 
 #define SideCount 2
 #define PieceTypeCount 7
@@ -670,6 +676,13 @@ int BishopShifts[SquareTotal] = {6,
 7,
 7,
 6};
+
+LLU RMagicNumbers[SquareTotal] = {0llu};
+LLU * RKeyMaskMap[SquareTotal];
+
+LLU BMagicNumbers[SquareTotal] = {0llu};
+LLU * BKeyMaskMap[SquareTotal];
+
 BitBoard BBaseMasks[SquareTotal] = {18049651735527936llu,
 70506452091904llu,
 275415828992llu,
@@ -1297,16 +1310,6 @@ BitBoard IsValidDestination(Square Dest, Square Origin) {
 
 }
 
-LLU RandomLLU() {
-
-    //I did NOT copy this from a website, that is SLANDER >:(
-    LLU N1, N2, N3, N4;
-    N1 = (LLU)(rand()) & 0xFFFF; N2 = (LLU)(rand()) & 0xFFFF;
-    N3 = (LLU)(rand()) & 0xFFFF; N4 = (LLU)(rand()) & 0xFFFF;
-    return N1 | (N2 << 16) | (N3 << 32) | (N4 << 48);
-
-}
-
 BitBoard SlidingPieceXRay(Square PieceSquare, Piece PieceType) {
 
     BitBoard XRay = NoSquares;
@@ -1504,10 +1507,14 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
     Piece PieceType = info.PieceType;
 
     int MaxBlockCount = (PieceType == Rook) ? RookBlockerCardinality[s] : BishopBlockerCardinality[s];
-    int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
+    int Shift = RookShifts[s];
 
-    LLU * KeyToMaskMap = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
+    LLU KeyToMaskMap[4096];
     for (int i = 0; i < MaxBlockCount; i++) {KeyToMaskMap[i] = NoSquares;}
+
+    if (check[64] == 10000000llu) {
+        for (int y=0; y<64; y++) {printf("%d -> %llu\n,", y, check[y]);}
+    }
 
     for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
@@ -1517,18 +1524,15 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
         {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
 
         else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {
-            
-            free(KeyToMaskMap);
-            KeyToMaskMap = NULL;
+
+            check[64]++;
+            check[blockind]++;
 
             return false;
 
         }
 
     }
-
-    free(KeyToMaskMap);
-    KeyToMaskMap = NULL;
 
     return true;
 
@@ -1552,7 +1556,7 @@ LLU GetMagicForSquare(PieceInfo info) {
     while (!HasNumberBeenFound) {
 
         //We want a massive number with a low pop count, so we do this lol
-        PotentialNumber = RandomLLU() & RandomLLU() & RandomLLU();
+        PotentialNumber = Random_LLU() & Random_LLU() & Random_LLU();
 
         if (MinimumVal > PotentialNumber) {continue;}
         HasNumberBeenFound = IsMagic(PotentialNumber, BlockerMasks, AttackPerBlock, info);
@@ -1569,27 +1573,31 @@ LLU GetMagicForSquare(PieceInfo info) {
 
 }
 
-void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType) {
+void GenerateMagics(Piece PieceType) {
 
     for (Square s = 0; s < SquareTotal; s++) {
 
         PieceInfo info; info.PieceType = PieceType; info.s = s;
         
         LLU MagicNumber = GetMagicForSquare(info);
-        MagicsBuff[s] = MagicNumber;
+        
+        if (PieceType==Rook) {
+            RMagicNumbers[s] = MagicNumber;
+        } else {
+            BMagicNumbers[s] = MagicNumber;
+        }
 
     }
 
 }
 
-LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber) {
+void GetKeyPairForSquare(LLU KeyMapOnSquare[4096], PieceInfo info, LLU MagicNumber) {
 
     Piece PieceType = info.PieceType; Square s = info.s;
 
     int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
     int MaxBlockCount = (1 << Shift);
-        
-    LLU* KeyMapOnSquare = (LLU*)malloc(sizeof(LLU)*(MaxBlockCount));
+
     for (int i = 0; i < MaxBlockCount; i++) {KeyMapOnSquare[i] = NoSquares;}
 
     BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
@@ -1603,11 +1611,9 @@ LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber) {
         KeyMapOnSquare[key] = AttackMask;
 
     }
-
-    return KeyMapOnSquare;
 }
 
-void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType) {
+void GetMasksPerKeys(LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
     //Clearly more inefficient than building this functionality directly into the GenerateMagics
     //Func. Oh well, it's more pleasing for the eyes so I like it
@@ -1616,7 +1622,9 @@ void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal]
 
         PieceInfo info; info.PieceType = PieceType; info.s = s;
 
-        KeyToMaskMap[s] = GetKeyPairForSquare(info, MagicsBuff[s]);
+        LLU* KeyMapOnSquare = (PieceType==Rook) ? RKeyMaskMap[s] : BKeyMaskMap[s];
+
+        GetKeyPairForSquare(KeyMapOnSquare, info, MagicsBuff[s]);
 
     }
 

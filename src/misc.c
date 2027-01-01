@@ -8,6 +8,24 @@ struct mNode {
 
 typedef struct mNode moveNode;
 
+typedef unsigned long long uint64;
+
+uint64 State = 7459114088365490217ull;
+
+uint64 Random_LLU() {
+
+    uint64 num = State;
+
+    num ^= num >> 13;
+    num ^= num << 17;
+    num ^= num >> 5;
+
+    State = num;
+
+    return num;
+
+}
+
 moveNode* InsertNode(moveNode* CurNode, moveNode* NextNode) {
 
     CurNode->ptr = NextNode;

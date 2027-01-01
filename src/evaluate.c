@@ -3,7 +3,7 @@
 
 float PieceValues[PieceTypeCount] = {5.0f, 3.0f, 3.25f, 9.0f, 100000.0f, 1.0f, 0.0f};
 
-float CalculateMaterial(Board Position, Side s) {
+double CalculateMaterial(Board Position, Side s) {
 
     float material = 0.0f;
 
@@ -22,5 +22,13 @@ float CalculateMaterial(Board Position, Side s) {
     }
 
     return material;
+
+}
+
+double Evaluate(Board Position) {
+
+    float Material = CalculateMaterial(Position, White) - CalculateMaterial(Position, Black);
+
+    return Material;
 
 }

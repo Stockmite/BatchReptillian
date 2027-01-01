@@ -33,6 +33,12 @@ typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
 
 #endif
 
+extern LLU RMagicNumbers[SquareTotal];
+extern LLU* RKeyMaskMap[SquareTotal];
+
+extern LLU BMagicNumbers[SquareTotal];
+extern LLU* BKeyMaskMap[SquareTotal];
+
 extern BitBoard GetLSB(BitBoard BB);
 
 extern BitBoard RankLookup[RankCount];

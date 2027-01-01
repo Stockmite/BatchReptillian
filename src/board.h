@@ -230,7 +230,7 @@ Board read_FEN_string(char* FenString) {
 
         int index; 
 
-        for (index = 0; (FenString != '\0') && (location > -1); index++) {
+        for (index = 0; (FenString[index] != '\0') && (location > -1); index++) {
 
             char buf = FenString[index];
 
@@ -249,7 +249,7 @@ Board read_FEN_string(char* FenString) {
 
         int spaceCount = 0;
 
-        for (index = index; (FenString != '\0'); index++) {
+        for (index = index; (FenString[index] != '\0'); index++) {
 
             if (FenString[index] == ' ') {spaceCount++; continue;}
 
