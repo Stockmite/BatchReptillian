@@ -1,4 +1,4 @@
-#ifndef SideCount
+#ifndef PIECES
     #include "pieces.h"
 #endif
 

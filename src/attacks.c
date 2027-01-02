@@ -4,31 +4,6 @@
 
 #include <stdbool.h>
 
-#define SideCount 2
-#define PieceTypeCount 7
-
-#ifndef Board
-    typedef struct {
-    BitBoard PieceBitBoards[PieceTypeCount];
-
-    BitBoard Sides[SideCount];
-
-    short CastlingRights;
-    
-    int UnmovedPawns;
-    BitBoard PreviousPawnPlacement;
-
-} Board;
-
-#endif
-
-#ifndef LLU
-    typedef unsigned long long LLU;
-#endif
-
-#define GetAllPiecesF 0x0ull
-BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
-
 typedef struct {
 
     LLU Magics[SquareTotal];

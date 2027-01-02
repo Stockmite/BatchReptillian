@@ -49,8 +49,24 @@ moveNode GenerateNewNode() {
     return NewNode;
 }
 
-moveNode GetFinalNode(moveNode* CurNode) {
+int GetFinalNode(moveNode* CurNode) {
 
-    while (CurNode->ptr != NULL) {CurNode = CurNode->ptr;}
+    int count = 0;
+
+    while (CurNode->ptr != NULL) {CurNode = CurNode->ptr; count++;}
+
+    return count;
+
+}
+
+int GetNodeCount(moveNode StartingNode) {
+
+    moveNode* CurNode = &StartingNode;
+
+    int count = 0;
+
+    while (CurNode->ptr != NULL) {CurNode = CurNode->ptr; count++;}
+
+    return count;
 
 }

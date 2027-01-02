@@ -1,68 +1,36 @@
 #include "bitboard.h"
 
-#ifndef SideCount
+#ifndef PIECES
 
-    #define SideCount 2
-    #define PieceTypeCount 7
+    #define PIECES
+
     typedef struct {
+        Piece PieceType;
+        Square s;
+    } PieceInfo;
 
-        Piece PiecePerSquare[SquareTotal];
-        BitBoard PieceBitBoards[PieceTypeCount];
+    extern void GenerateMagics(Piece PieceType);
+    extern void GetMasksPerKeys(LLU MagicsBuff[SquareTotal], Piece PieceType);
 
-        BitBoard Sides[SideCount];
+    extern BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask);
+    extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
 
-        Side SideToMove;
+    extern LLU GetMagicForSquare(PieceInfo info);
+    extern LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber);
 
-        int HalfMoveClock;
+    extern BitBoard RayAttack(Square location, BitBoard AllPieces, int Direction);
 
-        short CastlingRights;
-    
-        short UnmovedPawns;
-        short EnPassantSquares;
+    extern BitBoard KingAttacks(Square KingSquare);
+    extern BitBoard KnightAttacks(Square KnightSquare);
+    extern BitBoard PawnAttacks(Square PawnSquare, Side PawnSide);
+    extern BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces);
+    extern BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces);
+    extern BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces);
 
-    } Board;
-#endif
+    extern BitBoard GetAllAttacks(Side s, Board Position);
 
-typedef struct {
-    Piece PieceType;
-    Square s;
-} PieceInfo;
+    extern BitBoard IsInCheck(Side s, Board Position);
 
-#ifndef MagicsData
-    typedef struct {
+    extern short GetSquareRank(Square s);
 
-        LLU Magics[SquareTotal];
-        LLU* KeyMask[SquareTotal];
-
-    } MagicsData;
-#endif
-
-#define GetAllPiecesF 0x0ull
-
-extern void GenerateMagics(LLU MagicsBuff[SquareTotal], Piece PieceType);
-extern void GetMasksPerKeys(LLU* KeyToMaskMap[SquareTotal], LLU MagicsBuff[SquareTotal], Piece PieceType);
-
-extern BitBoard GetOccupancyMaskFromIndex(int index, BitBoard BaseMask);
-extern BitBoard GetOccupancyMask(Square location, BitBoard AllPieces, Piece PieceType);
-
-extern LLU GetMagicForSquare(PieceInfo info);
-extern LLU* GetKeyPairForSquare(PieceInfo info, LLU MagicNumber);
-
-extern BitBoard RayAttack(Square location, BitBoard AllPieces, int Direction);
-
-extern BitBoard KingAttacks(Square KingSquare);
-extern BitBoard KnightAttacks(Square KnightSquare);
-extern BitBoard PawnAttacks(Square PawnSquare, Side PawnSide);
-extern BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces);
-extern BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces);
-extern BitBoard QueenAttacks(Square QueenSquare, BitBoard AllPieces);
-
-extern BitBoard GetAllAttacks(Side s, Board Position);
-
-extern BitBoard IsInCheck(Side s, Board Position);
-
-short GetSquareRank(Square s) {return (s-GetSquareFile(s))/8;}
-
-#ifndef GetAllPiecesF
-    BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
 #endif

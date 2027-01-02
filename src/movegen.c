@@ -1,4 +1,5 @@
 #include <stdbool.h>
+#include <stddef.h>
 
 #include <math.h>
 
@@ -327,7 +328,7 @@ void RegisterCastling(Square KingSquare, Board Position, Side s, pMoveNode Castl
 
     if (RelevantHistory & 2) {
 
-        int kingr = GetSquareRank(KingSquare);
+        short kingr = GetSquareRank(KingSquare);
 
         if (!(AllAttacks & KingSide & AllPieces)) {
             RegisterMoveNode(CastlingMoves, KingSquare, (kingr*8)+c1, King, IsCastle);
@@ -346,7 +347,7 @@ moveNode KingMoves(Square KingSquare, Board Position, Side s) {
 
     BitBoard FriendlyPieces = Position.Sides[s];
 
-    BitBoard KingMask = KingAttacks(KingSquare, GetAllPieces(Position));
+    BitBoard KingMask = KingAttacks(KingSquare);
 
     KingMask &= ~FriendlyPieces;
     KingMask &= ~GetAllAttacks(s, Position);

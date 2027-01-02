@@ -7,14 +7,15 @@
 
 #include "misc.h"
 
+#define BITBOARD
+
 typedef unsigned long long BitBoard;
 typedef BitBoard* BBlist;
 typedef unsigned long long LLU;
 typedef unsigned short int Square;
 
+typedef enum {Black,White} Side;
 typedef enum {Rook, Knight, Bishop, Queen, King, Pawn, Citizen} Piece;
-
-LLU check[65] = {0};
 
 #define SideCount 2
 #define PieceTypeCount 7
@@ -224,6 +225,8 @@ BitBoard AntiDLookup[PossibleAntiDs] = {
 #define SW -9
 
 short GetSquareFile(Square s) {return s % 8;}
+
+short GetSquareRank(Square s) {return (s-GetSquareFile(s))/8;}
 
 int RookBlockerCardinality[SquareTotal] = {4096,
 2048,
@@ -1302,6 +1305,8 @@ int GetPopCount(BitBoard BB) {
 
 BitBoard SquareBB(Square s) {return 1ull << s;}
 
+BitBoard GetAllPieces(Board Position) {return Position.Sides[White] | Position.Sides[Black];}
+
 BitBoard IsValidDestination(Square Dest, Square Origin) {
 
     if ((Dest > 63) || (Dest < 0)) {return NoSquares;}
@@ -1512,10 +1517,6 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
     LLU KeyToMaskMap[4096];
     for (int i = 0; i < MaxBlockCount; i++) {KeyToMaskMap[i] = NoSquares;}
 
-    if (check[64] == 10000000llu) {
-        for (int y=0; y<64; y++) {printf("%d -> %llu\n,", y, check[y]);}
-    }
-
     for (int blockind = 0; blockind < MaxBlockCount; blockind++) {
 
         int AllegedKey = (int)((num * BlockerMasks[blockind]) >> (64-Shift));
@@ -1524,9 +1525,6 @@ bool IsMagic(LLU num, BitBoard* BlockerMasks, BitBoard* AttackPerBlock, PieceInf
         {KeyToMaskMap[AllegedKey] = AttackPerBlock[blockind];}
 
         else if (KeyToMaskMap[AllegedKey] != AttackPerBlock[blockind]) {
-
-            check[64]++;
-            check[blockind]++;
 
             return false;
 
