@@ -57,7 +57,19 @@ BitBoard PawnAttacks(Square PawnSquare, Side PawnSide) {
 
 BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces) {
 
+    #ifdef ROOK_MAGICS_ENABLED
+    BitBoard BaseMask = RBaseMasks[RookSquare];
+    BitBoard OccupancyMask = BaseMask & AllPieces;
+
+    int shift = 64-RookShifts[RookSquare];
+    int key = (OccupancyMask*RMagicNumbers[RookSquare]) >> (shift);
+
+    return RKeyMaskMap[RookSquare][key];
+    #else
     return CalculateAim(RookSquare, AllPieces, Rook);
+    #endif
+
+
 
 }
 

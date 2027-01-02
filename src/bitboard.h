@@ -51,10 +51,10 @@
     } Board;
 
     extern LLU RMagicNumbers[SquareTotal];
-    extern LLU* RKeyMaskMap[SquareTotal];
+    extern LLU RKeyMaskMap[SquareTotal][4096];
 
     extern LLU BMagicNumbers[SquareTotal];
-    extern LLU* BKeyMaskMap[SquareTotal];
+    extern LLU BKeyMaskMap[SquareTotal][4096];
 
     extern BitBoard GetLSB(BitBoard BB);
 
@@ -81,5 +81,7 @@
     extern BitBoard TraceRay(Square s1, Square s2);
 
     extern BitBoard GetAllPieces(Board Position);
+
+    extern BitBoard RBaseMasks[SquareTotal];
 
 #endif

@@ -681,10 +681,10 @@ int BishopShifts[SquareTotal] = {6,
 6};
 
 LLU RMagicNumbers[SquareTotal] = {0llu};
-LLU * RKeyMaskMap[SquareTotal];
+LLU RKeyMaskMap[SquareTotal][4096];
 
 LLU BMagicNumbers[SquareTotal] = {0llu};
-LLU * BKeyMaskMap[SquareTotal];
+LLU BKeyMaskMap[SquareTotal][4096];
 
 BitBoard BBaseMasks[SquareTotal] = {18049651735527936llu,
 70506452091904llu,
@@ -1589,14 +1589,16 @@ void GenerateMagics(Piece PieceType) {
 
 }
 
-void GetKeyPairForSquare(LLU KeyMapOnSquare[4096], PieceInfo info, LLU MagicNumber) {
+void GetKeyPairForSquare(PieceInfo info, LLU MagicNumber) {
 
     Piece PieceType = info.PieceType; Square s = info.s;
 
     int Shift = (PieceType == Rook) ? RookShifts[s] : BishopShifts[s];
     int MaxBlockCount = (1 << Shift);
 
-    for (int i = 0; i < MaxBlockCount; i++) {KeyMapOnSquare[i] = NoSquares;}
+    LLU* KeyMapOnSquare = (PieceType==Rook) ? RKeyMaskMap[s] : BKeyMaskMap[s];
+
+    for (int i = 0; i < MaxBlockCount; i++) {KeyMapOnSquare[s] = NoSquares;}
 
     BitBoard BaseMask = (PieceType==Rook) ? RBaseMasks[s] : BBaseMasks[s];
 
@@ -1620,9 +1622,7 @@ void GetMasksPerKeys(LLU MagicsBuff[SquareTotal], Piece PieceType) {
 
         PieceInfo info; info.PieceType = PieceType; info.s = s;
 
-        LLU* KeyMapOnSquare = (PieceType==Rook) ? RKeyMaskMap[s] : BKeyMaskMap[s];
-
-        GetKeyPairForSquare(KeyMapOnSquare, info, MagicsBuff[s]);
+        GetKeyPairForSquare(info, MagicsBuff[s]);
 
     }
 
