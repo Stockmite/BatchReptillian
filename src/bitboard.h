@@ -83,5 +83,6 @@
     extern BitBoard GetAllPieces(Board Position);
 
     extern BitBoard RBaseMasks[SquareTotal];
+    extern BitBoard BBaseMasks[SquareTotal];
 
 #endif

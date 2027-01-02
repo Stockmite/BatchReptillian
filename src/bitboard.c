@@ -1627,3 +1627,28 @@ void GetMasksPerKeys(LLU MagicsBuff[SquareTotal], Piece PieceType) {
     }
 
 }
+
+void EnableRookMagics() {
+
+    #define ROOK_MAGICS_ENABLED
+
+    GenerateMagics(Rook);
+    GetMasksPerKeys(RMagicNumbers, Rook);
+
+}
+
+void EnableBishopMagics() {
+
+    #define BISHOP_MAGICS_ENABLED
+
+    GenerateMagics(Bishop);
+    GetMasksPerKeys(BMagicNumbers, Bishop);
+
+}
+
+void EnableGeneralMagics() {
+
+    EnableRookMagics();
+    EnableBishopMagics();
+
+}

@@ -75,7 +75,17 @@ BitBoard RookAttacks(Square RookSquare, BitBoard AllPieces) {
 
 BitBoard BishopAttacks(Square BishopSquare, BitBoard AllPieces) {
 
+    #ifdef BISHOP_MAGICS_ENABLED
+    BitBoard BaseMask = BBaseMasks[BishopSquare];
+    BitBoard OccupancyMask = BaseMask & AllPieces;
+
+    int shift = 64-RookShifts[BishopSquare];
+    int key = (OccupancyMask*BMagicNumbers[BishopSquare]) >> (shift);
+
+    return BKeyMaskMap[BishopSquare][key];
+    #else
     return CalculateAim(BishopSquare, AllPieces, Bishop);
+    #endif
 
 }
 
